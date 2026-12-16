@@ -53,6 +53,12 @@
   #recap h3 { margin: 0 0 8px; font-weight: 400; text-transform: uppercase; color: var(--jaune); }
   #recap p { margin: 8px 0 0; line-height: 1.35; }
   #recap[hidden] { display: none; }
+  .apercu canvas { display: block; width: 100%; height: auto; border-radius: 12px; margin-top: 8px; background: #fff; }
+  .tableau { overflow-x: auto; margin-top: 28px; border-radius: 20px; background: #fff; }
+  .tableau table { min-width: 1150px; }
+  .tableau th, .tableau td { overflow-wrap: normal; }
+  .tableau td.nombre { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tableau tr[hidden] { display: none; }
   .fichier { opacity: .65; text-transform: none; font-size: 12px; }
   .filtres span { font-size: 11px; vertical-align: super; margin-left: 2px; }
   .tests { margin-top: 36px; border-top: 1px solid #444; padding-top: 24px; }
@@ -84,6 +90,12 @@
 </div>
 <div id="recap" hidden></div>
 <div id="cartes"></div>
+
+<h2 style="margin-top:36px">Tableau final</h2>
+<div class="tableau"><table>
+  <thead><tr><th>Document</th><th>Type</th><th>Fournisseur</th><th>Date</th><th>Numéro</th><th>HT</th><th>TVA</th><th>TTC</th><th>Validité</th><th>Lignes (désignation, quantité, prix)</th><th>Statut</th><th>Motifs</th></tr></thead>
+  <tbody id="final"></tbody>
+</table></div>
 
 <div class="tests">
 <h2>Tests</h2>
@@ -123,6 +135,7 @@ $("fichiers").addEventListener("change", (e) => {
   files.clear();
   for (const file of [...e.target.files].sort((a, b) => a.name.localeCompare(b.name))) files.set(file.name, file);
   $("cartes").replaceChildren();
+  $("final").replaceChildren();
   filtrer();
   $("lancer").disabled = $("traiter").disabled = files.size === 0;
 });
@@ -155,6 +168,7 @@ let filtre = "";
 const filtrer = () => {
   const cartes = [...$("cartes").children];
   for (const c of cartes) c.hidden = filtre !== "" && c.dataset.statut !== filtre;
+  for (const tr of $("final").children) tr.hidden = filtre !== "" && tr.dataset.statut !== filtre;
   // Récapitulatif : chaque document à vérifier et ses raisons, au même endroit
   const aVoir = cartes.filter((c) => c.dataset.statut === "à vérifier");
   const titreRecap = element("h3", `Pourquoi vérifier ${aVoir.length} document${aVoir.length > 1 ? "s" : ""}`);
@@ -183,7 +197,52 @@ function element(balise, texte, classe) {
   return e;
 }
 
-function afficher(nom, fiche, resultat) {
+// Affiche les pages du PDF avec pdf.js, seulement quand on déplie l'aperçu
+function apercuPDF(file) {
+  const bloc = element("details", undefined, "apercu");
+  const zone = element("div");
+  bloc.append(element("summary", "Voir le PDF"), zone);
+  let fait = false;
+  bloc.addEventListener("toggle", async () => {
+    if (!bloc.open || fait) return;
+    fait = true;
+    zone.textContent = "Chargement…";
+    try {
+      const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
+      zone.textContent = "";
+      for (let n = 1; n <= pdf.numPages; n++) {
+        const page = await pdf.getPage(n);
+        const viewport = page.getViewport({ scale: 1.6 });
+        const canvas = element("canvas");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        zone.append(canvas);
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+      }
+      await pdf.destroy();
+    } catch (err) {
+      fait = false;
+      zone.textContent = "Aperçu impossible : " + err.message;
+    }
+  });
+  return bloc;
+}
+
+function ajouterAuTableau(nom, type, d, resultat) {
+  const nombre = (n) => (typeof n === "number" ? montantSuisse(n) : null);
+  const lignes = d?.lignes?.map((l) => `${l.designation} · ${l.quantite ?? "?"} × ${nombre(l.prix) ?? "?"}`).join("\n");
+  ligne($("final"), [nom, type, d?.fournisseur, dateSuisse(d?.date), d?.numero, nombre(d?.montant_ht ?? d?.total_ht), nombre(d?.montant_tva),
+    nombre(d?.montant_ttc ?? d?.total_ttc), dateSuisse(d?.validite), lignes, resultat.statut, resultat.motifs.join(" ; ")]);
+  const tr = $("final").lastChild;
+  tr.dataset.statut = resultat.statut;
+  for (const i of [5, 6, 7]) tr.cells[i].className = "nombre";
+  for (const i of [3, 4, 8]) tr.cells[i].style.whiteSpace = "nowrap";
+  tr.cells[9].style.whiteSpace = "pre-line";
+  tr.cells[10].style.whiteSpace = "nowrap";
+  tr.cells[10].className = resultat.statut === "ok" ? "ok" : "ko";
+}
+
+function afficher(nom, fiche, resultat, file) {
   const d = fiche.donnees;
   const type = fiche.type === "a_trier" ? "à trier à la main" : fiche.type ?? "non trié";
   const carte = element("article", undefined, "carte " + (fiche.type === "a_trier" ? "trier" : resultat.statut === "ok" ? "ok" : ""));
@@ -203,6 +262,8 @@ function afficher(nom, fiche, resultat) {
     carte.append(bloc);
   }
   carte.append(detail);
+  if (file) carte.append(apercuPDF(file));
+  ajouterAuTableau(nom, type, d, resultat);
   $("cartes").appendChild(carte);
   filtrer();
 }
@@ -211,6 +272,7 @@ $("traiter").addEventListener("click", async () => {
   const cle = $("cle").value.trim();
   $("traiter").disabled = $("fichiers").disabled = true;
   $("cartes").replaceChildren();
+  $("final").replaceChildren();
   filtrer();
   const d = new Date();
   const aujourdhui = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
@@ -227,7 +289,7 @@ $("traiter").addEventListener("click", async () => {
     } catch (err) {
       resultat = { statut: "à vérifier", motifs: ["erreur : " + err.message] };
     }
-    afficher(nom, fiche, resultat);
+    afficher(nom, fiche, resultat, file);
   }
   $("avancement").textContent = `${files.size} document(s)`;
   $("traiter").disabled = $("fichiers").disabled = false;
