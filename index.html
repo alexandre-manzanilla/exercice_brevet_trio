@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline de documents · Hôtel Les Mélèzes</title>
+<style>
+  body { font: 15px system-ui, sans-serif; max-width: 1000px; margin: 2rem auto; padding: 0 1rem; }
+  table { border-collapse: collapse; width: 100%; margin: .5rem 0 1.5rem; }
+  th, td { border: 1px solid #ccc; padding: .3rem .5rem; text-align: left; vertical-align: top; }
+  .ok { color: #0a6b2d; } .ko { color: #b00020; }
+  td canvas { width: 70px; border: 1px solid #ddd; }
+</style>
+</head>
+<body>
+<h1>Pipeline de documents</h1>
+<p><label>Les PDF de l'exercice : <input id="fichiers" type="file" accept="application/pdf" multiple></label></p>
+
+<h2>Lecture du QR-facture</h2>
+<table><thead><tr><th>Aperçu</th><th>Document</th><th>IBAN</th><th>Montant</th><th>Référence</th><th>QR</th><th>Contrôle des montants</th></tr></thead><tbody id="qr"></tbody></table>
+
+<h2>Tests</h2>
+<p><button id="lancer" disabled>Lancer les deux tests</button>
+  <span>Stabilité : 10 lectures du document 05. Avec un modèle, chaque lecture est un appel payant.</span></p>
+<div id="resultats"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="qr.js"></script>
+<script src="reference.js"></script>
+<script src="tests.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+LECTEURS.qr = (file) => lireQR(file);
+LECTEURS.controle = async (file) => controlerMontants(await lireQR(file), await lireTotal(file));
+// Les autres modules se branchent ici : LECTEURS.modele = async (file) => ({ ... });
+
+const $ = (id) => document.getElementById(id);
+const files = new Map();
+function ligne(tbody, cellules, classe) {
+  const tr = tbody.insertRow();
+  for (const c of cellules) {
+    const td = tr.insertCell();
+    if (c instanceof Node) td.appendChild(c); else td.textContent = c ?? "—"; // textContent : le contenu des PDF n'est jamais interprété
+  }
+  if (classe) tr.lastChild.className = classe;
+}
+
+$("fichiers").addEventListener("change", async (e) => {
+  files.clear();
+  $("qr").replaceChildren();
+  $("lancer").disabled = true;
+  for (const file of [...e.target.files].sort((a, b) => a.name.localeCompare(b.name))) {
+    files.set(file.name, file);
+    const apercu = document.createElement("div");
+    try {
+      const r = await lireQR(file, apercu);
+      const etat = !r.trouve ? "pas de QR-facture" : r.valide ? "lu" : r.erreurs.join(", ");
+      const montant = !r.trouve ? null : r.montant === null ? "absent du QR" : `${r.monnaie} ${r.montant.toFixed(2)}`;
+      const c = controlerMontants(r, await lireTotal(file));
+      ligne($("qr"), [apercu, file.name, r.iban, montant, r.reference, etat, `${c.statut} : ${c.motif}`], c.statut === "à vérifier" ? "ko" : "ok");
+      if (r.trouve && !r.valide) $("qr").lastChild.cells[5].className = "ko";
+    } catch (err) {
+      ligne($("qr"), [apercu, file.name, null, null, null, "illisible : " + err.message, "à vérifier"], "ko");
+    }
+  }
+  $("lancer").disabled = files.size === 0;
+});
+
+$("lancer").addEventListener("click", async () => {
+  const bouton = $("lancer"), zone = $("resultats");
+  bouton.disabled = true;
+  zone.textContent = "Tests en cours…";
+  const ref = await testReference(files, REFERENCE);
+  const titre = document.createElement("h3");
+  titre.textContent = `Jeu de référence : ${ref.justes} / ${ref.total} champs justes`
+    + (LECTEURS.modele ? "" : " (QR seul, lecteur « modele » pas encore branché)");
+  const table = document.createElement("table");
+  table.innerHTML = "<thead><tr><th>Document</th><th>Champ</th><th>Attendu</th><th>Obtenu</th><th>Résultat</th></tr></thead><tbody></tbody>";
+  for (const l of ref.lignes) {
+    ligne(table.tBodies[0], [l.nom, `${l.groupe}.${l.champ}`, JSON.stringify(l.attendu),
+      l.erreur || JSON.stringify(l.obtenu), l.juste ? "juste" : "faux"], l.juste ? "ok" : "ko");
+  }
+  const stab = document.createElement("div");
+  const doc = files.get("05-facture-menuiserie.pdf");
+  for (const [nom, lecteur] of Object.entries(LECTEURS)) {
+    const p = document.createElement("p");
+    if (!doc) p.textContent = "Stabilité : document 05 non chargé.";
+    else {
+      const s = await testStabilite(doc, lecteur);
+      p.textContent = `Stabilité « ${nom} » : ${s.identiques} / ${s.n} réponses identiques, ${s.variantes} variante(s), ${s.echecs} échec(s).`;
+    }
+    stab.appendChild(p);
+  }
+  zone.replaceChildren(titre, table, stab);
+  bouton.disabled = false;
+});
+</script>
+</body>
+</html>
