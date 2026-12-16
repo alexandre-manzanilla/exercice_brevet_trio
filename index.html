@@ -59,6 +59,12 @@
   .tableau th, .tableau td { overflow-wrap: normal; }
   .tableau td.nombre { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .tableau tr[hidden] { display: none; }
+  .carte.valide { background: var(--vert); }
+  .corriger form { background: #fff; border-radius: 20px; padding: 14px 16px; margin-top: 8px; }
+  .corriger label { display: block; font-size: 11px; text-transform: uppercase; margin-bottom: 8px; }
+  .corriger input, .corriger select { display: block; width: 100%; margin-top: 3px; font: inherit; font-size: 15px; padding: 8px 12px; border: 1px solid var(--noir); border-radius: 99px; background: #fff; color: var(--noir); }
+  .corriger button { padding: 12px; margin-top: 6px; font-size: 13px; }
+  .corriger button.secondaire { background: #fff; color: var(--noir); border-color: var(--noir); }
   .fichier { opacity: .65; text-transform: none; font-size: 12px; }
   .filtres span { font-size: 11px; vertical-align: super; margin-left: 2px; }
   .tests { margin-top: 36px; border-top: 1px solid #444; padding-top: 24px; }
@@ -87,6 +93,7 @@
   <button type="button" data-filtre="" aria-pressed="true">Tous<span></span></button>
   <button type="button" data-filtre="à vérifier" aria-pressed="false">À vérifier<span></span></button>
   <button type="button" data-filtre="ok" aria-pressed="false">OK<span></span></button>
+  <button type="button" data-filtre="validé" aria-pressed="false">Validés<span></span></button>
 </div>
 <div class="filtres">
   <button type="button" data-type="" aria-pressed="true">Tous les types<span></span></button>
@@ -257,17 +264,102 @@ function ajouterAuTableau(nom, type, d, resultat, rangement) {
   for (const i of [3, 4, 8]) tr.cells[i].style.whiteSpace = "nowrap";
   tr.cells[9].style.whiteSpace = "pre-line";
   tr.cells[10].style.whiteSpace = "nowrap";
-  tr.cells[10].className = resultat.statut === "ok" ? "ok" : "ko";
+  tr.cells[10].className = resultat.statut === "à vérifier" ? "ko" : "ok";
+}
+
+const jourCourant = () => {
+  const d = new Date();
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+};
+
+const CHAMPS = {
+  facture: [["fournisseur", "Fournisseur", "text"], ["date", "Date", "date"], ["numero", "Numéro", "text"],
+    ["montant_ht", "Montant HT", "number"], ["montant_tva", "TVA", "number"], ["montant_ttc", "Montant TTC", "number"]],
+  offre: [["fournisseur", "Fournisseur", "text"], ["date", "Date", "date"], ["validite", "Valable jusqu'au", "date"],
+    ["total_ht", "Total HT", "number"], ["total_ttc", "Total TTC", "number"]],
+  autre: [],
+};
+
+// Retire la carte et la ligne d'un document, puis les redessine avec les nouvelles valeurs
+function redessiner(nom, fiche, resultat, file) {
+  for (const zone of [$("cartes"), $("final")]) for (const e of [...zone.children]) if (e.dataset.nom === nom) e.remove();
+  afficher(nom, fiche, resultat, file);
+}
+
+// Correction et validation à la main. Le statut est toujours recalculé par le programme ;
+// « validé » est une décision humaine, gardée avec les motifs qu'elle accepte.
+function formulaire(nom, fiche, resultat, file) {
+  const bloc = element("details", undefined, "corriger"), form = element("form");
+  bloc.append(element("summary", fiche.validation ? "Modifier la validation" : "Corriger et valider"), form);
+  const champ = (libelle, controle) => {
+    const l = element("label", libelle);
+    l.append(controle);
+    form.append(l);
+    return controle;
+  };
+  const type = element("select");
+  for (const [valeur, libelle] of [["", "à choisir"], ["facture", "facture"], ["offre", "offre"], ["autre", "autre"]]) {
+    const o = element("option", libelle);
+    o.value = valeur;
+    type.append(o);
+  }
+  type.value = CHAMPS[fiche.type] ? fiche.type : "";
+  champ("Type de document", type);
+  const zone = element("div");
+  form.append(zone);
+  let saisies = [];
+  const dessinerChamps = () => {
+    zone.replaceChildren();
+    saisies = (CHAMPS[type.value] || []).map(([cle, libelle, genre]) => {
+      const i = element("input");
+      i.type = genre;
+      if (genre === "number") i.step = "0.01";
+      i.value = fiche.donnees?.[cle] ?? "";
+      const l = element("label", libelle);
+      l.append(i);
+      zone.append(l);
+      return [cle, genre, i];
+    });
+  };
+  type.addEventListener("change", dessinerChamps);
+  dessinerChamps();
+
+  const appliquer = () => {
+    const donnees = { ...fiche.donnees };
+    const corriges = new Set(fiche.corrige || []);
+    for (const [cle, genre, i] of saisies) {
+      const v = i.value.trim() === "" ? null : genre === "number" ? Number(i.value) : i.value.trim();
+      if (v !== (donnees[cle] ?? null)) corriges.add(cle);
+      donnees[cle] = v;
+    }
+    if (type.value !== fiche.type) corriges.add("type");
+    Object.assign(fiche, { type: type.value, donnees: type.value === "autre" ? null : donnees, corrige: [...corriges] });
+  };
+  const enregistrer = element("button", "Enregistrer et recontrôler", "secondaire");
+  enregistrer.type = "submit";
+  const valider = element("button", "Valider ce document");
+  valider.type = "button";
+  form.append(enregistrer, valider);
+  const terminer = (valide) => {
+    if (!type.value) return type.focus(); // un document sans type ne peut être ni contrôlé ni validé
+    appliquer();
+    fiche.validation = valide ? jourCourant() : null;
+    redessiner(nom, fiche, controlerFiche(fiche, jourCourant()), file);
+  };
+  form.addEventListener("submit", (e) => { e.preventDefault(); terminer(false); });
+  valider.addEventListener("click", () => terminer(true));
+  return bloc;
 }
 
 function afficher(nom, fiche, resultat, file) {
   const d = fiche.donnees;
   const type = fiche.type === "a_trier" ? "à trier à la main" : fiche.type ?? "non trié";
-  const carte = element("article", undefined, "carte " + (fiche.type === "a_trier" ? "trier" : resultat.statut === "ok" ? "ok" : ""));
+  const statut = fiche.validation ? "validé" : resultat.statut;
+  const carte = element("article", undefined, "carte " + (statut === "validé" ? "valide" : fiche.type === "a_trier" ? "trier" : statut === "ok" ? "ok" : ""));
   const rangement = fiche.type ?? "non_trie";
-  Object.assign(carte.dataset, { statut: resultat.statut, type: rangement, nom, motifs: resultat.motifs.join(" · ") });
+  Object.assign(carte.dataset, { statut, type: rangement, nom, motifs: resultat.motifs.join(" · ") });
   const haut = element("div", undefined, "haut");
-  haut.append(element("span", type), element("span", resultat.statut, "pastille"));
+  haut.append(element("span", type), element("span", statut, "pastille"));
   const total = d?.montant_ttc ?? d?.total_ttc;
   const detail = element("details");
   detail.append(element("summary", "La fiche complète"), element("pre", JSON.stringify({ ...fiche, ...resultat }, null, 2)));
@@ -277,12 +369,14 @@ function afficher(nom, fiche, resultat, file) {
   if (resultat.motifs.length) {
     const bloc = element("div", undefined, "pourquoi"), liste = element("ul");
     for (const m of resultat.motifs) liste.append(element("li", m));
-    bloc.append(element("strong", "Pourquoi à vérifier"), liste);
+    bloc.append(element("strong", fiche.validation ? "Validé à la main malgré" : "Pourquoi à vérifier"), liste);
     carte.append(bloc);
   }
+  // Les documents à vérifier se corrigent ; les documents validés restent modifiables
+  if (statut !== "ok") carte.append(formulaire(nom, fiche, resultat, file));
   carte.append(detail);
   if (file) carte.append(apercuPDF(file));
-  ajouterAuTableau(nom, type, d, resultat, rangement);
+  ajouterAuTableau(nom, type, d, fiche.validation ? { statut, motifs: resultat.motifs.map((m) => "accepté : " + m) } : resultat, rangement);
   $("cartes").appendChild(carte);
   ranger($("cartes"));
   ranger($("final"));
