@@ -1,3 +1,12 @@
+# Secrets : ne jamais versionner une clé
+.env
+.env.*
+
+# Documents de l'exercice et archives
 *.pdf
 *.zip
+
+# Fichiers temporaires et système
+.tmp/
 .DS_Store
+Thumbs.db
