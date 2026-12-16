@@ -1,0 +1,44 @@
+// Étape 4 : le statut « ok » ou « à vérifier » est calculé par le programme, jamais par le modèle.
+(function (racine) {
+  const TOLERANCE = 0.05; // arrondi suisse à 5 centimes
+  const proche = (a, b) => Math.abs(a - b) <= TOLERANCE + 1e-9;
+  const manquants = (d, champs) => champs.filter((c) => d[c] === null || d[c] === undefined || d[c] === "");
+
+  // fiche : { type, raison, qr, total_texte, donnees } ; aujourdhui : "AAAA-MM-JJ"
+  function controlerFiche({ type, raison, qr, total_texte, donnees: d }, aujourdhui) {
+    const motifs = [];
+    if (type === "a_trier") motifs.push("à trier à la main" + (raison ? " : " + raison : ""));
+    else if (type === "facture") {
+      if (!d) motifs.push("facture non extraite");
+      else {
+        const vides = manquants(d, ["fournisseur", "date", "numero", "montant_ht", "montant_tva", "montant_ttc"]);
+        if (vides.length) motifs.push("champs manquants : " + vides.join(", "));
+        if (![d.montant_ht, d.montant_tva, d.montant_ttc].includes(null) && !vides.length && !proche(d.montant_ht + d.montant_tva, d.montant_ttc))
+          motifs.push("HT + TVA différent du TTC");
+        // Le modèle est contrôlé par le texte du PDF, lu sans IA
+        if (total_texte !== null && d.montant_ttc !== null && !proche(total_texte, d.montant_ttc))
+          motifs.push(`le modèle lit ${d.montant_ttc}, le PDF imprime ${total_texte}`);
+      }
+      if (!qr?.trouve) motifs.push("pas de QR-facture");
+      else {
+        if (!qr.valide) motifs.push(...qr.erreurs);
+        if (d?.devise && qr.monnaie !== d.devise) motifs.push("monnaie du QR différente de la facture");
+        const c = racine.controlerMontants(qr, total_texte ?? d?.montant_ttc ?? null);
+        if (c.statut === "à vérifier") motifs.push(c.motif);
+      }
+    } else if (type === "offre") {
+      if (!d) motifs.push("offre non extraite");
+      else {
+        const vides = manquants(d, ["fournisseur", "date", "validite"]);
+        if (vides.length) motifs.push("champs manquants : " + vides.join(", "));
+        if (d.validite && d.validite < aujourdhui) motifs.push("offre échue");
+        if (!d.lignes?.length) motifs.push("aucune ligne");
+        else if (d.lignes.some((l) => !l.designation || l.quantite === null || l.prix === null)) motifs.push("ligne incomplète");
+        else if (d.total_ht !== null && d.total_ht !== undefined && !proche(d.lignes.reduce((s, l) => s + l.quantite * l.prix, 0), d.total_ht))
+          motifs.push("la somme des lignes diffère du total HT");
+      }
+    }
+    return { statut: motifs.length ? "à vérifier" : "ok", motifs };
+  }
+  racine.controlerFiche = controlerFiche;
+})(typeof window !== "undefined" ? window : module.exports);

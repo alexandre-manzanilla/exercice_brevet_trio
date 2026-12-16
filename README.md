@@ -10,9 +10,9 @@ Ouvrir `index.html` dans le navigateur (connexion requise pour pdf.js et jsQR), 
 | Lecture du QR-facture | `qr.js` | fait |
 | Module de test (référence et stabilité) | `tests.js`, `reference.js` | fait |
 | Contrôle montant du QR et total de la facture | `qr.js` (`controlerMontants`) | fait |
-| Tri (API Decisions) | à créer | à faire |
-| Extraction (API Responses) | à créer | à faire |
-| Tableau final et statut « ok » ou « à vérifier » | à créer | à faire |
+| Tri (API Decisions) | `ia.js`, `adaptateur.js` | branché |
+| Extraction (API Responses) | `ia.js`, `adaptateur.js` | branché |
+| Tableau final, une fiche par document, statut calculé | `controle.js`, `index.html` | fait |
 
 ## Brancher un module
 

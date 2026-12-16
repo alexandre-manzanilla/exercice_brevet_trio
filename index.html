@@ -5,35 +5,100 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pipeline de documents · Hôtel Les Mélèzes</title>
 <style>
-  body { font: 15px system-ui, sans-serif; max-width: 1000px; margin: 2rem auto; padding: 0 1rem; }
-  table { border-collapse: collapse; width: 100%; margin: .5rem 0 1.5rem; }
-  th, td { border: 1px solid #ccc; padding: .3rem .5rem; text-align: left; vertical-align: top; }
-  .ok { color: #0a6b2d; } .ko { color: #b00020; }
-  td canvas { width: 70px; border: 1px solid #ddd; }
+  :root { --fond:#1f1f1f; --rose:#a8347f; --jaune:#fdf871; --violet:#996fcc; --vert:#c6ee66; --noir:#000; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 1200px; padding: 0 16px 4rem; background: var(--fond); color: #fff; font: 15px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  header { background: var(--rose); color: var(--noir); margin: 0 -16px 20px; padding: 24px 32px; border-radius: 0 0 36px 36px; }
+  header p { margin: 0; text-transform: uppercase; letter-spacing: .04em; font-size: 13px; }
+  h1 { margin: .2rem 0; font-weight: 400; font-size: clamp(2.4rem, 13.5vw, 6rem); line-height: .95; text-transform: uppercase; }
+  h2 { font-weight: 400; font-size: 2rem; text-transform: uppercase; margin: 0 0 12px; }
+  .commandes { background: #fff; color: var(--noir); border-radius: 32px; padding: 20px; }
+  .commandes label { display: block; margin-bottom: .8rem; text-transform: uppercase; font-size: 12px; }
+  .commandes input { display: block; width: 100%; margin-top: 4px; font: inherit; padding: 10px 14px; border: 1px solid var(--noir); border-radius: 99px; }
+  .commandes small { display: block; margin-top: .6rem; color: #555; }
+  button { width: 100%; background: var(--noir); color: #fff; border: 1px solid #555; border-radius: 99px; padding: 18px; font: inherit; text-transform: uppercase; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  .filtres { display: flex; gap: 14px; margin-bottom: 10px; }
+  .filtres button { width: auto; background: none; border: 0; padding: 0; color: #888; }
+  .filtres button[aria-pressed="true"] { color: #fff; }
+  .carte { color: var(--noir); border-radius: 36px; padding: 22px 24px; margin-bottom: 8px; background: var(--jaune); overflow-wrap: anywhere; }
+  .carte.ok { background: var(--vert); }
+  .carte.trier { background: var(--violet); }
+  .haut { display: flex; justify-content: space-between; gap: 8px; text-transform: uppercase; font-size: 12px; }
+  .pastille { border: 1px solid var(--noir); border-radius: 99px; padding: 3px 12px; white-space: nowrap; }
+  .carte h3 { margin: 14px 0 6px; font-weight: 400; font-size: clamp(1.7rem, 7vw, 2.6rem); line-height: 1; text-transform: uppercase; }
+  .carte p { margin: 6px 0; }
+  .carte summary { cursor: pointer; margin-top: 10px; font-size: 12px; text-transform: uppercase; }
+  pre { white-space: pre-wrap; font-size: 12px; }
+  #resultats { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; background: #fff; color: var(--noir); font-size: 12px; }
+  th, td { border-bottom: 1px solid #ddd; padding: .4rem .5rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  td.ok { color: #0a6b2d; } td.ko { color: #b00020; }
+  main { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  @media (min-width: 900px) {
+    main { grid-template-columns: 320px minmax(0, 1fr); }
+    aside { position: sticky; top: 16px; }
+  }
+  #cartes { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+  #cartes:empty::after { content: "Choisissez les PDF, puis lancez le traitement."; grid-column: 1 / -1; border: 1px dashed #666; border-radius: 36px; padding: 48px 24px; text-align: center; color: #999; }
+  .carte { display: flex; flex-direction: column; margin: 0; }
+  .carte[hidden] { display: none; }
+  .carte .montant { font-size: 1.9rem; margin: 14px 0 0; font-variant-numeric: tabular-nums; }
+  .carte .motifs { list-style: none; margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid var(--noir); }
+  .carte details { margin-top: auto; padding-top: 8px; }
+  .fichier { opacity: .65; text-transform: none; font-size: 12px; }
+  .filtres span { font-size: 11px; vertical-align: super; margin-left: 2px; }
+  .tests { margin-top: 36px; border-top: 1px solid #444; padding-top: 24px; }
+  .tests button { max-width: 340px; }
+  .tests > p span { display: block; margin-top: 8px; color: #999; font-size: 13px; }
 </style>
 </head>
 <body>
-<h1>Pipeline de documents</h1>
-<p><label>Les PDF de l'exercice : <input id="fichiers" type="file" accept="application/pdf" multiple></label></p>
+<header>
+  <p>Hôtel Les Mélèzes SA</p>
+  <h1>Documents</h1>
+  <p>1 Trier · 2 Facture · 3 Offre · 4 Contrôler</p>
+</header>
+<main>
+<aside class="commandes">
+  <label>Clé OpenAI (elle n'est pas enregistrée)<input id="cle" type="password" autocomplete="off"></label>
+  <label>Les PDF de l'exercice<input id="fichiers" type="file" accept="application/pdf" multiple></label>
+  <button id="traiter" disabled>Traiter les documents</button>
+  <small>Avec une clé : jusqu'à deux appels payants par document. Sans clé : seul le QR est lu.</small>
+</aside>
 
-<h2>Lecture du QR-facture</h2>
-<table><thead><tr><th>Aperçu</th><th>Document</th><th>IBAN</th><th>Montant</th><th>Référence</th><th>QR</th><th>Contrôle des montants</th></tr></thead><tbody id="qr"></tbody></table>
+<section>
 
+<h2 id="avancement">Résultats</h2>
+<div class="filtres">
+  <button type="button" data-filtre="" aria-pressed="true">Tous<span></span></button>
+  <button type="button" data-filtre="à vérifier" aria-pressed="false">À vérifier<span></span></button>
+  <button type="button" data-filtre="ok" aria-pressed="false">OK<span></span></button>
+</div>
+<div id="cartes"></div>
+
+<div class="tests">
 <h2>Tests</h2>
 <p><button id="lancer" disabled>Lancer les deux tests</button>
-  <span>Stabilité : 10 lectures du document 05. Avec un modèle, chaque lecture est un appel payant.</span></p>
+  <span>Stabilité : 10 lectures du document 05. Avec une clé, le modèle est testé aussi : environ 26 appels payants.</span></p>
 <div id="resultats"></div>
+</div>
+</section>
+</main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="qr.js"></script>
 <script src="reference.js"></script>
 <script src="tests.js"></script>
+<script src="ia.js"></script>
+<script src="adaptateur.js"></script>
+<script src="controle.js"></script>
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 LECTEURS.qr = (file) => lireQR(file);
 LECTEURS.controle = async (file) => controlerMontants(await lireQR(file), await lireTotal(file));
-// Les autres modules se branchent ici : LECTEURS.modele = async (file) => ({ ... });
+// Le lecteur « modele » est ajouté au lancement des tests, seulement si une clé est saisie
 
 const $ = (id) => document.getElementById(id);
 const files = new Map();
@@ -46,35 +111,119 @@ function ligne(tbody, cellules, classe) {
   if (classe) tr.lastChild.className = classe;
 }
 
-$("fichiers").addEventListener("change", async (e) => {
+$("fichiers").addEventListener("change", (e) => {
   files.clear();
-  $("qr").replaceChildren();
-  $("lancer").disabled = true;
-  for (const file of [...e.target.files].sort((a, b) => a.name.localeCompare(b.name))) {
-    files.set(file.name, file);
-    const apercu = document.createElement("div");
-    try {
-      const r = await lireQR(file, apercu);
-      const etat = !r.trouve ? "pas de QR-facture" : r.valide ? "lu" : r.erreurs.join(", ");
-      const montant = !r.trouve ? null : r.montant === null ? "absent du QR" : `${r.monnaie} ${r.montant.toFixed(2)}`;
-      const c = controlerMontants(r, await lireTotal(file));
-      ligne($("qr"), [apercu, file.name, r.iban, montant, r.reference, etat, `${c.statut} : ${c.motif}`], c.statut === "à vérifier" ? "ko" : "ok");
-      if (r.trouve && !r.valide) $("qr").lastChild.cells[5].className = "ko";
-    } catch (err) {
-      ligne($("qr"), [apercu, file.name, null, null, null, "illisible : " + err.message, "à vérifier"], "ko");
+  for (const file of [...e.target.files].sort((a, b) => a.name.localeCompare(b.name))) files.set(file.name, file);
+  $("cartes").replaceChildren();
+  filtrer();
+  $("lancer").disabled = $("traiter").disabled = files.size === 0;
+});
+
+// Un document, dans l'ordre de l'énoncé. Chaque résultat est gardé même si l'étape suivante échoue.
+async function traiter(file, cle, fiche) {
+  if (cle) {
+    // 1. Trier
+    const doc = await IA.preparer(file);
+    const tri = await IA.trier(doc, cle);
+    Object.assign(fiche, { type: tri.type, confiance: tri.confiance, raison: tri.raison });
+    // 2. Facture : d'abord le QR, sans IA
+    if (tri.type === "facture") {
+      fiche.qr = await lireQR(file);
+      fiche.total_texte = await lireTotal(file);
     }
+    // 2 et 3. Puis le modèle, pour une facture ou une offre
+    const brut = await IA.extraire(doc, tri.type, cle);
+    if (brut) {
+      const { type, ...donnees } = versReference(tri.type, brut);
+      fiche.donnees = donnees;
+    }
+  } else {
+    fiche.qr = await lireQR(file);
+    fiche.total_texte = await lireTotal(file);
   }
-  $("lancer").disabled = files.size === 0;
+}
+
+let filtre = "";
+const filtrer = () => {
+  const cartes = [...$("cartes").children];
+  for (const c of cartes) c.hidden = filtre !== "" && c.dataset.statut !== filtre;
+  for (const b of document.querySelectorAll("[data-filtre]"))
+    b.lastElementChild.textContent = cartes.filter((c) => !b.dataset.filtre || c.dataset.statut === b.dataset.filtre).length || "";
+};
+const dateSuisse = (d) => d?.split("-").reverse().join(".");
+const montantSuisse = (n) => n.toFixed(2).replace(/\B(?=(\d{3})+\.)/g, "'");
+for (const bouton of document.querySelectorAll("[data-filtre]")) bouton.addEventListener("click", () => {
+  filtre = bouton.dataset.filtre;
+  for (const b of document.querySelectorAll("[data-filtre]")) b.setAttribute("aria-pressed", String(b === bouton));
+  filtrer();
+});
+
+function element(balise, texte, classe) {
+  const e = document.createElement(balise);
+  if (texte !== undefined) e.textContent = texte; // jamais de HTML venu des PDF
+  if (classe) e.className = classe;
+  return e;
+}
+
+function afficher(nom, fiche, resultat) {
+  const d = fiche.donnees;
+  const type = fiche.type === "a_trier" ? "à trier à la main" : fiche.type ?? "non trié";
+  const carte = element("article", undefined, "carte " + (fiche.type === "a_trier" ? "trier" : resultat.statut === "ok" ? "ok" : ""));
+  carte.dataset.statut = resultat.statut;
+  const haut = element("div", undefined, "haut");
+  haut.append(element("span", type), element("span", resultat.statut, "pastille"));
+  const total = d?.montant_ttc ?? d?.total_ttc;
+  const detail = element("details");
+  detail.append(element("summary", "La fiche complète"), element("pre", JSON.stringify({ ...fiche, ...resultat }, null, 2)));
+  carte.append(haut, element("h3", d?.fournisseur ?? nom.replace(/\.pdf$/i, "")),
+    element("div", [nom, dateSuisse(d?.date)].filter(Boolean).join(" · "), "fichier"));
+  if (total !== null && total !== undefined) carte.append(element("p", `${d.devise ?? ""} ${montantSuisse(total)}`.trim(), "montant"));
+  if (resultat.motifs.length) {
+    const liste = element("ul", undefined, "motifs");
+    for (const m of resultat.motifs) liste.append(element("li", m));
+    carte.append(liste);
+  }
+  carte.append(detail);
+  $("cartes").appendChild(carte);
+  filtrer();
+}
+
+$("traiter").addEventListener("click", async () => {
+  const cle = $("cle").value.trim();
+  $("traiter").disabled = $("fichiers").disabled = true;
+  $("cartes").replaceChildren();
+  filtrer();
+  const d = new Date();
+  const aujourdhui = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+  let i = 0;
+  for (const [nom, file] of files) {
+    $("avancement").textContent = `Document ${++i} sur ${files.size} : ${nom}`;
+    const fiche = { type: null, raison: "", qr: null, total_texte: null, donnees: null };
+    let resultat;
+    try {
+      await traiter(file, cle, fiche);
+      // 4. Contrôler
+      resultat = cle ? controlerFiche(fiche, aujourdhui)
+        : { statut: "à vérifier", motifs: ["sans clé : ni tri ni extraction", ...(fiche.qr.trouve ? [controlerMontants(fiche.qr, fiche.total_texte).motif] : [])] };
+    } catch (err) {
+      resultat = { statut: "à vérifier", motifs: ["erreur : " + err.message] };
+    }
+    afficher(nom, fiche, resultat);
+  }
+  $("avancement").textContent = `${files.size} document(s)`;
+  $("traiter").disabled = $("fichiers").disabled = false;
 });
 
 $("lancer").addEventListener("click", async () => {
   const bouton = $("lancer"), zone = $("resultats");
   bouton.disabled = true;
   zone.textContent = "Tests en cours…";
+  const cle = $("cle").value.trim();
+  if (cle) LECTEURS.modele = lecteurModele(cle); else delete LECTEURS.modele;
   const ref = await testReference(files, REFERENCE);
   const titre = document.createElement("h3");
   titre.textContent = `Jeu de référence : ${ref.justes} / ${ref.total} champs justes`
-    + (LECTEURS.modele ? "" : " (QR seul, lecteur « modele » pas encore branché)");
+    + (LECTEURS.modele ? "" : " (sans clé : le modèle n'est pas testé)");
   const table = document.createElement("table");
   table.innerHTML = "<thead><tr><th>Document</th><th>Champ</th><th>Attendu</th><th>Obtenu</th><th>Résultat</th></tr></thead><tbody></tbody>";
   for (const l of ref.lignes) {
