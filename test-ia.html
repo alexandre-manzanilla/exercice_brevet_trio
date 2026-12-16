@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Essai : trier et extraire</title>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.min.js" integrity="sha384-OemFRmhjDZwhIKuUld0HJozkF2YErsgDaCL41trxGQZt4/WgnopJQqQl2DvDZ07Z" crossorigin="anonymous"></script>
+<script src="ia.js"></script>
+<style>
+body{font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:#1d2a26;max-width:960px;margin:0 auto;padding:24px}
+h1{font-size:1.4rem;margin:0 0 16px} label{display:block;font-weight:600;margin:0 0 14px}
+input{display:block;font:inherit;margin-top:4px;padding:7px 10px;border:1px solid #a9b5af;border-radius:6px;width:100%;max-width:460px;box-sizing:border-box}
+button{font:inherit;font-weight:600;padding:9px 18px;border:0;border-radius:6px;background:#1f5c4a;color:#fff;cursor:pointer} button:disabled{opacity:.5}
+article{border-top:1px solid #d5dcd8;margin-top:20px;padding-top:14px} h2{font-size:1.05rem;margin:0;overflow-wrap:anywhere} p{margin:4px 0}
+pre{background:#f2f5f3;padding:12px;border-radius:6px;overflow-x:auto;font-size:.875rem;margin:8px 0 0} .erreur{color:#a1261c}
+</style>
+</head>
+<body>
+<h1>Essai : trier et extraire</h1>
+<label>Clé OpenAI (elle n’est pas enregistrée)<input id="cle" type="password" autocomplete="off"></label>
+<label>Documents PDF<input id="pdf" type="file" accept=".pdf" multiple></label>
+<button id="go">Trier et extraire</button>
+<div id="sortie" aria-live="polite"></div>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/pdf.worker.min.js";
+const $ = id => document.getElementById(id);
+const ajouter = (parent, balise, texte, classe = "") => { const e = document.createElement(balise); e.textContent = texte; e.className = classe; parent.append(e); return e; };
+$("go").onclick = async () => {
+  $("sortie").textContent = "";
+  if (!$("cle").value.trim() || !$("pdf").files.length) return ajouter($("sortie"), "p", "Collez la clé et choisissez au moins un PDF.", "erreur");
+  $("go").disabled = true;
+  for (const fichier of $("pdf").files) {
+    const a = ajouter($("sortie"), "article", ""); ajouter(a, "h2", fichier.name);
+    const etat = ajouter(a, "p", "Lecture en cours…");
+    try {
+      const doc = await IA.preparer(fichier);
+      const tri = await IA.trier(doc, $("cle").value);
+      etat.textContent = tri.type === "a_trier" ? "À trier à la main. " + tri.raison : `Type : ${tri.type} (${Math.round(tri.confiance * 100)} %)`;
+      const donnees = await IA.extraire(doc, tri.type, $("cle").value);
+      if (donnees) ajouter(a, "pre", JSON.stringify(donnees, null, 2));
+    } catch (e) { if (etat.textContent.startsWith("Lecture")) etat.remove(); ajouter(a, "p", e.message, "erreur"); }
+  }
+  $("go").disabled = false;
+};
+</script>
+</body>
+</html>
