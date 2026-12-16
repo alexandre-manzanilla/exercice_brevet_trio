@@ -44,8 +44,15 @@
   .carte { display: flex; flex-direction: column; margin: 0; }
   .carte[hidden] { display: none; }
   .carte .montant { font-size: 1.9rem; margin: 14px 0 0; font-variant-numeric: tabular-nums; }
-  .carte .motifs { list-style: none; margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid var(--noir); }
   .carte details { margin-top: auto; padding-top: 8px; }
+  .pourquoi { background: var(--noir); color: #fff; border-radius: 20px; padding: 14px 18px; margin-top: 14px; }
+  .pourquoi strong { display: block; color: var(--jaune); text-transform: uppercase; font-size: 12px; letter-spacing: .04em; }
+  .pourquoi ul { margin: 6px 0 0; padding-left: 18px; }
+  .pourquoi li { margin-top: 4px; line-height: 1.35; }
+  #recap { border: 2px solid var(--jaune); border-radius: 28px; padding: 18px 22px; margin-bottom: 12px; }
+  #recap h3 { margin: 0 0 8px; font-weight: 400; text-transform: uppercase; color: var(--jaune); }
+  #recap p { margin: 8px 0 0; line-height: 1.35; }
+  #recap[hidden] { display: none; }
   .fichier { opacity: .65; text-transform: none; font-size: 12px; }
   .filtres span { font-size: 11px; vertical-align: super; margin-left: 2px; }
   .tests { margin-top: 36px; border-top: 1px solid #444; padding-top: 24px; }
@@ -75,6 +82,7 @@
   <button type="button" data-filtre="à vérifier" aria-pressed="false">À vérifier<span></span></button>
   <button type="button" data-filtre="ok" aria-pressed="false">OK<span></span></button>
 </div>
+<div id="recap" hidden></div>
 <div id="cartes"></div>
 
 <div class="tests">
@@ -147,6 +155,16 @@ let filtre = "";
 const filtrer = () => {
   const cartes = [...$("cartes").children];
   for (const c of cartes) c.hidden = filtre !== "" && c.dataset.statut !== filtre;
+  // Récapitulatif : chaque document à vérifier et ses raisons, au même endroit
+  const aVoir = cartes.filter((c) => c.dataset.statut === "à vérifier");
+  const titreRecap = element("h3", `Pourquoi vérifier ${aVoir.length} document${aVoir.length > 1 ? "s" : ""}`);
+  const lignesRecap = aVoir.map((c) => {
+    const p = element("p");
+    p.append(element("strong", c.dataset.nom + " : "), element("span", c.dataset.motifs));
+    return p;
+  });
+  $("recap").replaceChildren(titreRecap, ...lignesRecap);
+  $("recap").hidden = aVoir.length === 0 || filtre === "ok";
   for (const b of document.querySelectorAll("[data-filtre]"))
     b.lastElementChild.textContent = cartes.filter((c) => !b.dataset.filtre || c.dataset.statut === b.dataset.filtre).length || "";
 };
@@ -169,7 +187,7 @@ function afficher(nom, fiche, resultat) {
   const d = fiche.donnees;
   const type = fiche.type === "a_trier" ? "à trier à la main" : fiche.type ?? "non trié";
   const carte = element("article", undefined, "carte " + (fiche.type === "a_trier" ? "trier" : resultat.statut === "ok" ? "ok" : ""));
-  carte.dataset.statut = resultat.statut;
+  Object.assign(carte.dataset, { statut: resultat.statut, nom, motifs: resultat.motifs.join(" · ") });
   const haut = element("div", undefined, "haut");
   haut.append(element("span", type), element("span", resultat.statut, "pastille"));
   const total = d?.montant_ttc ?? d?.total_ttc;
@@ -179,9 +197,10 @@ function afficher(nom, fiche, resultat) {
     element("div", [nom, dateSuisse(d?.date)].filter(Boolean).join(" · "), "fichier"));
   if (total !== null && total !== undefined) carte.append(element("p", `${d.devise ?? ""} ${montantSuisse(total)}`.trim(), "montant"));
   if (resultat.motifs.length) {
-    const liste = element("ul", undefined, "motifs");
+    const bloc = element("div", undefined, "pourquoi"), liste = element("ul");
     for (const m of resultat.motifs) liste.append(element("li", m));
-    carte.append(liste);
+    bloc.append(element("strong", "Pourquoi à vérifier"), liste);
+    carte.append(bloc);
   }
   carte.append(detail);
   $("cartes").appendChild(carte);

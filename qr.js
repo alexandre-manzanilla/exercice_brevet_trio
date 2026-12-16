@@ -95,12 +95,12 @@
   // Compare le montant du QR au total du même document
   function controlerMontants(qr, total) {
     if (!qr.trouve) return { statut: "sans objet", motif: "pas de QR-facture" };
-    if (qr.montant === null) return { statut: "à vérifier", motif: "le QR ne contient pas de montant" };
-    if (total === null) return { statut: "à vérifier", motif: "total de la facture introuvable" };
+    if (qr.montant === null) return { statut: "à vérifier", motif: "Le code QR ne contient pas de montant : le reporter à la main avant de payer" };
+    if (total === null) return { statut: "à vérifier", motif: "Total de la facture introuvable : impossible de le comparer au code QR" };
     const ecart = Math.round((total - qr.montant) * 100) / 100;
     return ecart === 0
       ? { statut: "ok", motif: "montants identiques" }
-      : { statut: "à vérifier", motif: `QR ${qr.montant.toFixed(2)} et facture ${total.toFixed(2)}, écart ${ecart.toFixed(2)}` };
+      : { statut: "à vérifier", motif: `Les montants ne concordent pas : code QR ${qr.montant.toFixed(2)}, facture ${total.toFixed(2)}, écart ${Math.abs(ecart).toFixed(2)}. Ne pas payer avec ce QR sans contrôle` };
   }
 
   Object.assign(racine, { extraireTotal, lireTotal, controlerMontants });
