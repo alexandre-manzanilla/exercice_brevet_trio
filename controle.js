@@ -17,7 +17,7 @@
           motifs.push("HT + TVA différent du TTC");
         // Le modèle est contrôlé par le texte du PDF, lu sans IA
         if (total_texte !== null && d.montant_ttc !== null && !proche(total_texte, d.montant_ttc))
-          motifs.push(`le modèle lit ${d.montant_ttc}, le PDF imprime ${total_texte}`);
+          motifs.push(`montant TTC retenu ${d.montant_ttc}, le PDF imprime ${total_texte}`);
       }
       if (!qr?.trouve) motifs.push("pas de QR-facture");
       else {
