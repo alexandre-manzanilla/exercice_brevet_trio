@@ -70,13 +70,64 @@
   .tests { margin-top: 36px; border-top: 1px solid #444; padding-top: 24px; }
   .tests button { max-width: 340px; }
   .tests > p span { display: block; margin-top: 8px; color: #999; font-size: 13px; }
+  .choix-design { display: flex; gap: 6px; justify-content: flex-end; padding: 10px 0; }
+  .choix-design button { width: auto; padding: 8px 16px; font-size: 12px; background: none; color: inherit; border-color: currentColor; }
+  .choix-design button[aria-pressed="true"] { background: #fff; color: #000; border-color: #fff; }
+  .bilan { display: none; }
+
+  /* Design 2 : clair, vert menthe et bleu */
+  body.design2 { --fond:#f1fdf4; --vert-fonce:#5ecba1; --encre:#10302a; --bleu:#2f63e8; --bleu-clair:#7fb0f8; --menthe:#dcf6e7;
+    background: var(--fond); color: var(--encre); font-family: Poppins, "Avenir Next", "Helvetica Neue", Arial, sans-serif; }
+  .design2 .choix-design { background: var(--vert-fonce); margin: 0 -16px; padding: 10px 16px; color: var(--encre); }
+  .design2 .choix-design button[aria-pressed="true"] { background: var(--encre); color: #fff; border-color: var(--encre); }
+  .design2 header { background: var(--vert-fonce); color: var(--encre); border-radius: 0 0 48px 48px; text-align: center; }
+  .design2 header h1 { font-size: clamp(1.8rem, 6vw, 2.8rem); font-weight: 600; text-transform: none; }
+  .design2 .bilan { display: block; max-width: 520px; margin: 16px auto 0; text-align: left; }
+  .design2 .bilan div { display: flex; justify-content: space-around; gap: 16px; }
+  .design2 .bilan strong { display: block; white-space: nowrap; font-size: clamp(1.1rem, 5.2vw, 1.7rem); color: #fff; }
+  .design2 .bilan div > p:last-child strong { color: var(--bleu); }
+  .design2 .bilan progress { display: block; width: 100%; height: 14px; margin: 12px 0 6px; accent-color: var(--encre); }
+  .design2 h2 { text-transform: none; font-weight: 600; font-size: 1.4rem; }
+  .design2 h3 { font-weight: 600; }
+  .design2 .commandes { background: #fff; border-radius: 28px; box-shadow: 0 6px 24px #10302a14; }
+  .design2 button { background: var(--vert-fonce); color: var(--encre); border-color: var(--vert-fonce); font-weight: 600; text-transform: none; }
+  .design2 .filtres { gap: 4px; background: var(--menthe); border-radius: 22px; padding: 6px; }
+  .design2 .filtres button { padding: 8px 14px; border-radius: 16px; background: none; color: var(--encre); font-weight: 400; }
+  .design2 .filtres button[aria-pressed="true"] { background: var(--vert-fonce); color: var(--encre); }
+  .design2 .carte, .design2 .carte.ok, .design2 .carte.valide, .design2 .carte.trier { background: #fff; color: var(--encre); border-radius: 24px; box-shadow: 0 6px 24px #10302a14; border-left: 8px solid var(--bleu); }
+  .design2 .carte.ok, .design2 .carte.valide { border-left-color: var(--vert-fonce); }
+  .design2 .carte.trier { border-left-color: var(--bleu-clair); }
+  .design2 .carte h3 { font-size: 1.3rem; text-transform: none; line-height: 1.25; }
+  .design2 .carte h3::before { content: "?"; display: inline-grid; place-items: center; width: 44px; height: 44px; margin-right: 12px; border-radius: 16px; background: var(--bleu-clair); color: #fff; vertical-align: middle; }
+  .design2 .carte[data-type="facture"] h3::before { content: "F"; background: var(--bleu); }
+  .design2 .carte[data-type="offre"] h3::before { content: "O"; }
+  .design2 .carte[data-type="autre"] h3::before { content: "A"; background: var(--vert-fonce); }
+  .design2 .carte .montant { color: var(--bleu); font-weight: 600; font-size: 1.6rem; }
+  .design2 .pastille { background: var(--menthe); border: 0; }
+  .design2 .pourquoi { background: var(--menthe); color: var(--encre); }
+  .design2 .pourquoi strong { color: var(--bleu); }
+  .design2 .corriger form { background: var(--fond); }
+  .design2 #recap { background: var(--vert-fonce); border: 0; }
+  .design2 #recap h3 { color: var(--encre); }
+  .design2 #cartes:empty::after { border-color: var(--vert-fonce); color: var(--encre); }
+  .design2 .tableau { box-shadow: 0 6px 24px #10302a14; }
+  .design2 .tests { border-color: var(--menthe); }
 </style>
 </head>
 <body>
+<nav class="choix-design" aria-label="Choix du design">
+  <button type="button" data-design="1" aria-pressed="true">Design 1</button>
+  <button type="button" data-design="2" aria-pressed="false">Design 2</button>
+</nav>
 <header>
   <p>Hôtel Les Mélèzes SA</p>
   <h1>Documents</h1>
   <p>1 Trier · 2 Facture · 3 Offre · 4 Contrôler</p>
+  <div class="bilan">
+    <div><p>Total des factures<strong id="bilan-total">CHF 0.00</strong></p><p>Dont à vérifier<strong id="bilan-verifier">CHF 0.00</strong></p></div>
+    <progress id="bilan-barre" max="1" value="0"></progress>
+    <p id="bilan-texte">Aucun document traité</p>
+  </div>
 </header>
 <main>
 <aside class="commandes">
@@ -184,6 +235,7 @@ const visible = (e) => (filtre === "" || e.dataset.statut === filtre) && (filtre
 const ranger = (zone) => zone.replaceChildren(...[...zone.children].sort((a, b) => ORDRE.indexOf(a.dataset.type) - ORDRE.indexOf(b.dataset.type) || a.dataset.nom.localeCompare(b.dataset.nom)));
 const filtrer = () => {
   const cartes = [...$("cartes").children];
+  bilan(cartes);
   for (const c of cartes) c.hidden = !visible(c);
   for (const tr of $("final").children) tr.hidden = !visible(tr);
   for (const b of document.querySelectorAll("button[data-type]"))
@@ -214,6 +266,26 @@ for (const bouton of document.querySelectorAll("button[data-type]")) bouton.addE
   for (const b of document.querySelectorAll("button[data-type]")) b.setAttribute("aria-pressed", String(b === bouton));
   filtrer();
 });
+
+// Le choix du design est gardé dans le navigateur, sans toucher aux résultats
+function choisirDesign(n) {
+  document.body.classList.toggle("design2", n === "2");
+  for (const b of document.querySelectorAll("button[data-design]")) b.setAttribute("aria-pressed", String(b.dataset.design === n));
+  try { localStorage.setItem("design", n); } catch {}
+}
+for (const b of document.querySelectorAll("button[data-design]")) b.addEventListener("click", () => choisirDesign(b.dataset.design));
+try { choisirDesign(localStorage.getItem("design") === "2" ? "2" : "1"); } catch {}
+
+// Résumé affiché par le design 2 : montants des factures et part des documents réglés
+function bilan(cartes) {
+  const somme = (liste) => liste.filter((c) => c.dataset.type === "facture").reduce((s, c) => s + (Number(c.dataset.total) || 0), 0);
+  const aVoir = cartes.filter((c) => c.dataset.statut === "à vérifier");
+  const regles = cartes.length - aVoir.length;
+  $("bilan-total").textContent = "CHF " + montantSuisse(somme(cartes));
+  $("bilan-verifier").textContent = "CHF " + montantSuisse(somme(aVoir));
+  $("bilan-barre").value = cartes.length ? regles / cartes.length : 0;
+  $("bilan-texte").textContent = cartes.length ? `${regles} document(s) réglé(s) sur ${cartes.length}` : "Aucun document traité";
+}
 
 function element(balise, texte, classe) {
   const e = document.createElement(balise);
@@ -361,6 +433,7 @@ function afficher(nom, fiche, resultat, file) {
   const haut = element("div", undefined, "haut");
   haut.append(element("span", type), element("span", statut, "pastille"));
   const total = d?.montant_ttc ?? d?.total_ttc;
+  carte.dataset.total = total ?? "";
   const detail = element("details");
   detail.append(element("summary", "La fiche complète"), element("pre", JSON.stringify({ ...fiche, ...resultat }, null, 2)));
   carte.append(haut, element("h3", d?.fournisseur ?? nom.replace(/\.pdf$/i, "")),
