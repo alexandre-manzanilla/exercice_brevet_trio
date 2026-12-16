@@ -18,7 +18,7 @@
   .commandes small { display: block; margin-top: .6rem; color: #555; }
   button { width: 100%; background: var(--noir); color: #fff; border: 1px solid #555; border-radius: 99px; padding: 18px; font: inherit; text-transform: uppercase; cursor: pointer; }
   button:disabled { opacity: .4; cursor: default; }
-  .filtres { display: flex; gap: 14px; margin-bottom: 10px; }
+  .filtres { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
   .filtres button { width: auto; background: none; border: 0; padding: 0; color: #888; }
   .filtres button[aria-pressed="true"] { color: #fff; }
   .carte { color: var(--noir); border-radius: 36px; padding: 22px 24px; margin-bottom: 8px; background: var(--jaune); overflow-wrap: anywhere; }
@@ -87,6 +87,13 @@
   <button type="button" data-filtre="" aria-pressed="true">Tous<span></span></button>
   <button type="button" data-filtre="à vérifier" aria-pressed="false">À vérifier<span></span></button>
   <button type="button" data-filtre="ok" aria-pressed="false">OK<span></span></button>
+</div>
+<div class="filtres">
+  <button type="button" data-type="" aria-pressed="true">Tous les types<span></span></button>
+  <button type="button" data-type="facture" aria-pressed="false">Factures<span></span></button>
+  <button type="button" data-type="offre" aria-pressed="false">Offres<span></span></button>
+  <button type="button" data-type="autre" aria-pressed="false">Autres<span></span></button>
+  <button type="button" data-type="a_trier" aria-pressed="false">À trier<span></span></button>
 </div>
 <div id="recap" hidden></div>
 <div id="cartes"></div>
@@ -164,13 +171,18 @@ async function traiter(file, cle, fiche) {
   }
 }
 
-let filtre = "";
+let filtre = "", filtreType = "";
+const ORDRE = ["facture", "offre", "autre", "a_trier", "non_trie"]; // les documents sont rangés par type
+const visible = (e) => (filtre === "" || e.dataset.statut === filtre) && (filtreType === "" || e.dataset.type === filtreType);
+const ranger = (zone) => zone.replaceChildren(...[...zone.children].sort((a, b) => ORDRE.indexOf(a.dataset.type) - ORDRE.indexOf(b.dataset.type) || a.dataset.nom.localeCompare(b.dataset.nom)));
 const filtrer = () => {
   const cartes = [...$("cartes").children];
-  for (const c of cartes) c.hidden = filtre !== "" && c.dataset.statut !== filtre;
-  for (const tr of $("final").children) tr.hidden = filtre !== "" && tr.dataset.statut !== filtre;
+  for (const c of cartes) c.hidden = !visible(c);
+  for (const tr of $("final").children) tr.hidden = !visible(tr);
+  for (const b of document.querySelectorAll("button[data-type]"))
+    b.lastElementChild.textContent = cartes.filter((c) => !b.dataset.type || c.dataset.type === b.dataset.type).length || "";
   // Récapitulatif : chaque document à vérifier et ses raisons, au même endroit
-  const aVoir = cartes.filter((c) => c.dataset.statut === "à vérifier");
+  const aVoir = cartes.filter((c) => c.dataset.statut === "à vérifier" && visible(c));
   const titreRecap = element("h3", `Pourquoi vérifier ${aVoir.length} document${aVoir.length > 1 ? "s" : ""}`);
   const lignesRecap = aVoir.map((c) => {
     const p = element("p");
@@ -187,6 +199,12 @@ const montantSuisse = (n) => n.toFixed(2).replace(/\B(?=(\d{3})+\.)/g, "'");
 for (const bouton of document.querySelectorAll("[data-filtre]")) bouton.addEventListener("click", () => {
   filtre = bouton.dataset.filtre;
   for (const b of document.querySelectorAll("[data-filtre]")) b.setAttribute("aria-pressed", String(b === bouton));
+  filtrer();
+});
+
+for (const bouton of document.querySelectorAll("button[data-type]")) bouton.addEventListener("click", () => {
+  filtreType = bouton.dataset.type;
+  for (const b of document.querySelectorAll("button[data-type]")) b.setAttribute("aria-pressed", String(b === bouton));
   filtrer();
 });
 
@@ -228,13 +246,13 @@ function apercuPDF(file) {
   return bloc;
 }
 
-function ajouterAuTableau(nom, type, d, resultat) {
+function ajouterAuTableau(nom, type, d, resultat, rangement) {
   const nombre = (n) => (typeof n === "number" ? montantSuisse(n) : null);
   const lignes = d?.lignes?.map((l) => `${l.designation} · ${l.quantite ?? "?"} × ${nombre(l.prix) ?? "?"}`).join("\n");
   ligne($("final"), [nom, type, d?.fournisseur, dateSuisse(d?.date), d?.numero, nombre(d?.montant_ht ?? d?.total_ht), nombre(d?.montant_tva),
     nombre(d?.montant_ttc ?? d?.total_ttc), dateSuisse(d?.validite), lignes, resultat.statut, resultat.motifs.join(" ; ")]);
   const tr = $("final").lastChild;
-  tr.dataset.statut = resultat.statut;
+  Object.assign(tr.dataset, { statut: resultat.statut, nom, type: rangement });
   for (const i of [5, 6, 7]) tr.cells[i].className = "nombre";
   for (const i of [3, 4, 8]) tr.cells[i].style.whiteSpace = "nowrap";
   tr.cells[9].style.whiteSpace = "pre-line";
@@ -246,7 +264,8 @@ function afficher(nom, fiche, resultat, file) {
   const d = fiche.donnees;
   const type = fiche.type === "a_trier" ? "à trier à la main" : fiche.type ?? "non trié";
   const carte = element("article", undefined, "carte " + (fiche.type === "a_trier" ? "trier" : resultat.statut === "ok" ? "ok" : ""));
-  Object.assign(carte.dataset, { statut: resultat.statut, nom, motifs: resultat.motifs.join(" · ") });
+  const rangement = fiche.type ?? "non_trie";
+  Object.assign(carte.dataset, { statut: resultat.statut, type: rangement, nom, motifs: resultat.motifs.join(" · ") });
   const haut = element("div", undefined, "haut");
   haut.append(element("span", type), element("span", resultat.statut, "pastille"));
   const total = d?.montant_ttc ?? d?.total_ttc;
@@ -263,8 +282,10 @@ function afficher(nom, fiche, resultat, file) {
   }
   carte.append(detail);
   if (file) carte.append(apercuPDF(file));
-  ajouterAuTableau(nom, type, d, resultat);
+  ajouterAuTableau(nom, type, d, resultat, rangement);
   $("cartes").appendChild(carte);
+  ranger($("cartes"));
+  ranger($("final"));
   filtrer();
 }
 
