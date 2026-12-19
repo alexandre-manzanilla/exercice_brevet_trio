@@ -883,7 +883,13 @@ function animerNeige() {
   };
   requestAnimationFrame(pas);
 }
-const neigeMonter = (v) => { neige.cible = Math.max(neige.cible, Math.min(1, v)); animerNeige(); };
+// Le skieur part dès que la neige couvre un tiers de la montagne, une fois par traitement
+let skieurParti = false;
+const neigeMonter = (v) => {
+  neige.cible = Math.max(neige.cible, Math.min(1, v));
+  if (!skieurParti && neige.cible >= 0.3) { skieurParti = true; descendreSkieur(); }
+  animerNeige();
+};
 const neigeRegler = (v) => { neige.cible = v; animerNeige(); };
 dessinerNeige();
 
@@ -905,7 +911,7 @@ function descendreSkieur() {
 let debutAttente = 0, minuteurAttente = null, minutesPassees = 0;
 function demarrerAttente() {
   clearInterval(minuteurAttente);
-  debutAttente = Date.now(); minutesPassees = 0;
+  debutAttente = Date.now(); minutesPassees = 0; skieurParti = false;
   neigeRegler(0.06);
   minuteurAttente = setInterval(() => {
     const t = (Date.now() - debutAttente) / 1000;
