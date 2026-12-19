@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pipeline de documents · Hôtel Les Mélèzes</title>
 <style>
   :root { --fond:#1f1f1f; --rose:#a8347f; --jaune:#fdf871; --violet:#996fcc; --vert:#c6ee66; --noir:#000; }
@@ -70,9 +70,7 @@
   .tests { margin-top: 36px; border-top: 1px solid #444; padding-top: 24px; }
   .tests button { max-width: 340px; }
   .tests > p span { display: block; margin-top: 8px; color: #999; font-size: 13px; }
-  .choix-design { display: flex; gap: 6px; justify-content: flex-end; padding: 10px 0; }
-  .choix-design button { width: auto; padding: 8px 16px; font-size: 12px; background: none; color: inherit; border-color: currentColor; }
-  .choix-design button[aria-pressed="true"] { background: #fff; color: #000; border-color: #fff; }
+  .choix-design { display: flex; gap: 6px; justify-content: flex-start; padding: 10px 0; }
   .lien-app2 { margin-right: auto; padding: 8px 16px; font-size: 12px; font-weight: 700; color: inherit; text-decoration: none; border: 1px solid currentColor; border-radius: 999px; }
   .lien-app2:hover, .lien-app2:focus-visible { background: #fff; color: #000; border-color: #fff; }
   .design2 .lien-app2:hover, .design2 .lien-app2:focus-visible { background: var(--encre); color: #fff; border-color: var(--encre); }
@@ -82,7 +80,7 @@
   body.design2 { --fond:#f1fdf4; --vert-fonce:#5ecba1; --encre:#10302a; --bleu:#2f63e8; --bleu-clair:#7fb0f8; --menthe:#dcf6e7;
     background: var(--fond); color: var(--encre); font-family: Poppins, "Avenir Next", "Helvetica Neue", Arial, sans-serif; }
   .design2 .choix-design { background: var(--vert-fonce); margin: 0 -16px; padding: 10px 16px; color: var(--encre); }
-  .design2 .choix-design button[aria-pressed="true"] { background: var(--encre); color: #fff; border-color: var(--encre); }
+  .lien-app2 { padding: 8px 14px; }
   .design2 header { background: var(--vert-fonce); color: var(--encre); border-radius: 0 0 48px 48px; text-align: center; }
   .design2 header h1 { font-size: clamp(1.8rem, 6vw, 2.8rem); font-weight: 600; text-transform: none; }
   .design2 .bilan { display: block; max-width: 520px; margin: 16px auto 0; text-align: left; }
@@ -185,13 +183,50 @@
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     .carte:hover { transform: none; }
   }
+  /* Place et adaptation : du téléphone (320 px) au grand écran */
+  body { max-width: 1480px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); padding-bottom: max(3rem, env(safe-area-inset-bottom)); }
+  header { margin-bottom: 16px; padding: 16px 24px 18px; }
+  h1 { font-size: clamp(2rem, 9vw, 4rem); }
+  h2 { font-size: clamp(1.4rem, 1rem + 1.6vw, 1.9rem); margin-bottom: 10px; }
+  .design2 header { padding: 14px 20px 18px; }
+  .commandes { padding: 16px; border-radius: clamp(22px, 4vw, 32px); }
+  .carte { padding: 16px 18px; border-radius: clamp(22px, 4vw, 32px); }
+  .carte h3 { font-size: clamp(1.35rem, 1rem + 1.4vw, 2rem); margin: 10px 0 4px; }
+  .carte .montant { margin: 8px 0 0; font-size: clamp(1.4rem, 1.1rem + 1vw, 1.8rem); }
+  #cartes, #attente { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items: start; }
+  #recap { padding: 14px 18px; }
+  .commandes input, .corriger input, .corriger select { font-size: 16px; }
+  .tableau tbody tr { background: #fff; }
+  .tableau th:first-child, .tableau td:first-child { position: sticky; left: 0; z-index: 1; background: inherit; max-width: 170px; box-shadow: 1px 0 0 #ddd; }
+  .tableau thead th:first-child { background: #fff; }
+  @media (min-width: 860px) { main { grid-template-columns: 300px minmax(0, 1fr); gap: 24px; } }
+  @media (max-width: 859px) { aside { position: static; } }
+  @media (max-width: 640px) {
+    .choix-design { gap: 4px; padding: 8px 0; }
+    .filtres { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 10px; margin-left: -16px; margin-right: -16px; padding: 0 16px; }
+    .filtres::-webkit-scrollbar { display: none; }
+    .filtres button { flex: none; white-space: nowrap; }
+    .filtres::before { display: none; }
+    .design2 .filtres { margin-left: 0; margin-right: 0; padding: 6px; gap: 4px; }
+    .tableau table { min-width: 960px; }
+  }
+  @media (max-width: 360px) {
+    body { padding-left: 12px; padding-right: 12px; }
+    header, .design2 .choix-design { margin-left: -12px; margin-right: -12px; }
+    .etapes { font-size: 10px; gap: 4px; }
+    .etapes li { padding: 8px 4px; }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    header { padding: 8px 24px; }
+    h1 { font-size: 2rem; }
+    .design2 .bilan { margin-top: 8px; }
+  }
+  @media (min-width: 1500px) { #cartes, #attente { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); } }
 </style>
 </head>
-<body>
-<nav class="choix-design" aria-label="Choix du design">
+<body class="design2">
+<nav class="choix-design" aria-label="Navigation">
   <a class="lien-app2" href="https://rebeccamanoli-cyber.github.io/pipeline-hotel/" target="_blank" rel="noopener">Application 2</a>
-  <button type="button" data-design="1" aria-pressed="true">Design 1</button>
-  <button type="button" data-design="2" aria-pressed="false">Design 2</button>
 </nav>
 <header>
   <p>Hôtel Les Mélèzes SA</p>
@@ -428,16 +463,7 @@ for (const bouton of document.querySelectorAll("button[data-type]")) bouton.addE
   filtrer();
 });
 
-// Le choix du design est gardé dans le navigateur, sans toucher aux résultats
-function choisirDesign(n) {
-  document.body.classList.toggle("design2", n === "2");
-  for (const b of document.querySelectorAll("button[data-design]")) b.setAttribute("aria-pressed", String(b.dataset.design === n));
-  try { localStorage.setItem("design", n); } catch {}
-}
-for (const b of document.querySelectorAll("button[data-design]")) b.addEventListener("click", () => choisirDesign(b.dataset.design));
-try { choisirDesign(localStorage.getItem("design") === "2" ? "2" : "1"); } catch {}
-
-// Résumé affiché par le design 2 : montants des factures et part des documents réglés
+// Résumé affiché dans l'en-tête : montants des factures et part des documents réglés
 function bilan(cartes) {
   const somme = (liste) => liste.filter((c) => c.dataset.type === "facture").reduce((s, c) => s + (Number(c.dataset.total) || 0), 0);
   const aVoir = cartes.filter((c) => c.dataset.statut === "à vérifier");
