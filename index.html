@@ -115,6 +115,76 @@
   .design2 #cartes:empty::after { border-color: var(--vert-fonce); color: var(--encre); }
   .design2 .tableau { box-shadow: 0 6px 24px #10302a14; }
   .design2 .tests { border-color: var(--menthe); }
+  /* Principes d'interface et d'animation : voir le bloc de commentaires en fin de fichier */
+  :root { --ease: cubic-bezier(.22,1,.36,1); --ease-inout: cubic-bezier(.65,0,.35,1); --ressort: cubic-bezier(.34,1.4,.64,1); --t: 240ms; --alerte: #fdf871; }
+  body.design2 { --alerte: #2f63e8; }
+  body { line-height: 1.45; }
+  :focus-visible { outline: 3px solid var(--alerte); outline-offset: 3px; }
+  button { transition: transform 120ms var(--ease), background-color var(--t) var(--ease), color var(--t) var(--ease), opacity var(--t), border-color var(--t); }
+  button:not(:disabled):active { transform: scale(.96); }
+  .commandes { transition: opacity var(--t) var(--ease); }
+  .occupe .commandes { opacity: .55; }
+  .etapes { list-style: none; margin: 0 0 16px; padding: 0; display: flex; gap: 6px; counter-reset: e; font-size: 11px; text-transform: uppercase; }
+  .etapes li { counter-increment: e; flex: 1; text-align: center; padding: 8px 6px; border-radius: 99px; border: 1px solid #bbb; color: #555; transition: background-color var(--t) var(--ease), color var(--t) var(--ease), border-color var(--t); }
+  .etapes li::before { content: counter(e) ". "; }
+  .etapes li.fait { background: var(--noir); color: #fff; border-color: var(--noir); }
+  .etapes li.fait::before { content: "\2713  "; }
+  .design2 .etapes li.fait { background: var(--vert-fonce); color: var(--encre); border-color: var(--vert-fonce); }
+  .depot { border: 2px dashed #999; border-radius: 24px; padding: 12px 14px 4px; transition: border-color var(--t), background-color var(--t), transform var(--t) var(--ease); }
+  .depot.survol { border-color: var(--noir); background: #f1f1f1; transform: scale(1.02); }
+  .design2 .depot.survol { border-color: var(--bleu); background: var(--menthe); }
+  button, .filtres button, .commandes input { min-height: 44px; }
+  .filtres { align-items: center; }
+  .filtres::before { content: attr(data-etiquette); flex-basis: 5.5em; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #8a8a8a; }
+  .filtres button { padding: 0 6px; color: #a8a8a8; }
+  .filtres button:hover { color: #fff; }
+  .filtres button[aria-pressed="true"] { box-shadow: inset 0 -2px currentColor; }
+  .design2 .filtres::before { display: none; }
+  .design2 .filtres button:hover { background: #ffffffaa; }
+  .design2 .filtres button[aria-pressed="true"] { box-shadow: none; }
+  .filtres span.saute { display: inline-block; animation: saute 320ms var(--ressort); }
+  #avance { display: block; width: 100%; height: 8px; margin: 0 0 14px; border: 0; border-radius: 99px; overflow: hidden; appearance: none; background: #ffffff26; }
+  #avance[hidden] { display: none; }
+  #avance::-webkit-progress-bar { background: #ffffff26; }
+  #avance::-webkit-progress-value { background: var(--alerte); border-radius: 99px; transition: width 400ms var(--ease-inout); }
+  #avance::-moz-progress-bar { background: var(--alerte); border-radius: 99px; }
+  .design2 #avance, .design2 #avance::-webkit-progress-bar { background: var(--menthe); }
+  .carte { transition: transform var(--t) var(--ease), box-shadow var(--t) var(--ease); }
+  @media (hover: hover) { .carte:hover { transform: translateY(-3px); box-shadow: 0 10px 28px #0000004d; } }
+  .carte summary { padding: 10px 0; }
+  .carte.nouvelle { animation: entree 340ms var(--ressort) both; }
+  .carte.nouvelle:not(.ok):not(.valide):not(.trier) { animation: entree 340ms var(--ressort) both, alerte 900ms 340ms var(--ease) 1; }
+  .pastille { display: inline-flex; align-items: center; }
+  .coche { width: 12px; height: 12px; margin-right: 6px; }
+  .coche path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 20; stroke-dashoffset: 20; animation: trace 420ms 200ms var(--ease) forwards; }
+  #attente { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); margin-top: 10px; }
+  .carte.squelette { min-height: 170px; gap: 12px; background: #2b2b2b; color: #fff; }
+  .squelette i { display: block; height: 14px; border-radius: 99px; background: linear-gradient(90deg, #ffffff14 25%, #ffffff38 50%, #ffffff14 75%) 0 0 / 200% 100%; animation: brille 1.4s linear infinite; }
+  .squelette i:nth-child(2) { width: 45%; } .squelette i:nth-child(3) { width: 92%; } .squelette i:nth-child(4) { width: 70%; }
+  .design2 .carte.squelette { background: #fff; color: var(--encre); border-left-color: var(--vert-fonce); }
+  .design2 .squelette i { background: linear-gradient(90deg, var(--menthe) 25%, var(--fond) 50%, var(--menthe) 75%) 0 0 / 200% 100%; }
+  .occupe #cartes:empty::after { display: none; }
+  .permute { animation: permute 220ms var(--ease) both; }
+  .secoue { animation: secoue 380ms var(--ease-inout); }
+  .tableau tbody tr { transition: background-color 160ms; }
+  .tableau tbody tr:hover { background: #f1f1f1; }
+  .design2 .tableau tbody tr:hover { background: var(--menthe); }
+  details.tests > summary { cursor: pointer; font-size: 1.4rem; text-transform: uppercase; min-height: 44px; display: flex; align-items: center; }
+  details.tests[open] > summary { margin-bottom: 12px; }
+  #toast { position: fixed; left: 50%; bottom: 24px; z-index: 10; max-width: calc(100% - 32px); padding: 12px 22px; border: 1px solid #555; border-radius: 99px; background: var(--noir); color: #fff; font-size: 14px; opacity: 0; transform: translate(-50%, 24px); pointer-events: none; transition: transform var(--t) var(--ease), opacity 160ms; }
+  #toast.ouvert { opacity: 1; transform: translate(-50%, 0); }
+  .design2 #toast { background: var(--encre); border-color: var(--encre); }
+  @keyframes entree { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes alerte { from { box-shadow: 0 0 0 0 var(--alerte); } to { box-shadow: 0 0 0 18px transparent; } }
+  @keyframes secoue { 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+  @keyframes brille { to { background-position: -200% 0; } }
+  @keyframes saute { 40% { transform: scale(1.6); } }
+  @keyframes permute { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes trace { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    .carte:hover { transform: none; }
+  }
 </style>
 </head>
 <body>
@@ -135,22 +205,28 @@
 </header>
 <main>
 <aside class="commandes">
+  <ol class="etapes" aria-label="Les trois étapes">
+    <li id="etape-cle" title="Facultative : sans clé, seul le QR est lu">Clé</li>
+    <li id="etape-pdf">PDF</li>
+    <li id="etape-go">Traiter</li>
+  </ol>
   <label>Clé OpenAI (elle n'est pas enregistrée)<input id="cle" type="password" autocomplete="off"></label>
-  <label>Les PDF de l'exercice<input id="fichiers" type="file" accept="application/pdf" multiple></label>
+  <label class="depot" id="depot">Les PDF de l'exercice, ou glissez-les ici<input id="fichiers" type="file" accept="application/pdf" multiple></label>
   <button id="traiter" disabled>Traiter les documents</button>
   <small>Avec une clé : jusqu'à deux appels payants par document. Sans clé : seul le QR est lu.</small>
 </aside>
 
 <section>
 
-<h2 id="avancement">Résultats</h2>
-<div class="filtres">
+<h2 id="avancement" aria-live="polite">Résultats</h2>
+<progress id="avance" max="1" value="0" hidden aria-label="Avancement du traitement"></progress>
+<div class="filtres" data-etiquette="Statut" role="group" aria-label="Filtrer par statut">
   <button type="button" data-filtre="" aria-pressed="true">Tous<span></span></button>
   <button type="button" data-filtre="à vérifier" aria-pressed="false">À vérifier<span></span></button>
   <button type="button" data-filtre="ok" aria-pressed="false">OK<span></span></button>
   <button type="button" data-filtre="validé" aria-pressed="false">Validés<span></span></button>
 </div>
-<div class="filtres">
+<div class="filtres" data-etiquette="Type" role="group" aria-label="Filtrer par type">
   <button type="button" data-type="" aria-pressed="true">Tous les types<span></span></button>
   <button type="button" data-type="facture" aria-pressed="false">Factures<span></span></button>
   <button type="button" data-type="offre" aria-pressed="false">Offres<span></span></button>
@@ -159,6 +235,7 @@
 </div>
 <div id="recap" hidden></div>
 <div id="cartes"></div>
+<div id="attente" aria-hidden="true"></div>
 
 <h2 style="margin-top:36px">Tableau final</h2>
 <div class="tableau"><table>
@@ -166,14 +243,15 @@
   <tbody id="final"></tbody>
 </table></div>
 
-<div class="tests">
-<h2>Tests</h2>
+<details class="tests">
+<summary>Tests</summary>
 <p><button id="lancer" disabled>Lancer les deux tests</button>
   <span>Stabilité : 10 lectures du document 05. Avec une clé, le modèle est testé aussi : environ 26 appels payants.</span></p>
 <div id="resultats"></div>
-</div>
+</details>
 </section>
 </main>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
@@ -200,6 +278,73 @@ function ligne(tbody, cellules, classe) {
   if (classe) tr.lastChild.className = classe;
 }
 
+// Mouvement : tout est coupé si la personne a demandé moins d'animations
+const MOUVEMENT = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Fait défiler un nombre jusqu'à sa valeur finale (le texte final est toujours exact)
+function compter(el, vers, formater) {
+  const de = Number(el.dataset.valeur || 0);
+  el.dataset.valeur = vers;
+  if (!MOUVEMENT || de === vers) { el.textContent = formater(vers); return; }
+  const debut = performance.now(), duree = 600;
+  const pas = (t) => {
+    const k = Math.min(1, (t - debut) / duree);
+    el.textContent = formater(k < 1 ? de + (vers - de) * (1 - Math.pow(1 - k, 3)) : vers);
+    if (k < 1) requestAnimationFrame(pas);
+  };
+  requestAnimationFrame(pas);
+}
+const rejouer = (el, classe) => { el.classList.remove(classe); void el.offsetWidth; el.classList.add(classe); };
+// Change un texte avec un fondu court
+function permuter(el, texte) { if (el.textContent === texte) return; el.textContent = texte; rejouer(el, "permute"); }
+const secouer = (el) => rejouer(el, "secoue");
+let minuteurToast;
+function annoncer(message) {
+  $("toast").textContent = message;
+  $("toast").classList.add("ouvert");
+  clearTimeout(minuteurToast);
+  minuteurToast = setTimeout(() => $("toast").classList.remove("ouvert"), 3200);
+}
+function coche() {
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), chemin = document.createElementNS(ns, "path");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("class", "coche");
+  svg.setAttribute("aria-hidden", "true");
+  chemin.setAttribute("d", "M3 8.5l3.2 3.2L13 4.8");
+  svg.append(chemin);
+  return svg;
+}
+// Carte d'attente : elle montre tout de suite que le document est en cours
+function squelette(nom) {
+  const c = document.createElement("article");
+  c.className = "carte squelette";
+  const f = document.createElement("div");
+  f.className = "fichier";
+  f.textContent = nom;
+  c.append(f, document.createElement("i"), document.createElement("i"), document.createElement("i"));
+  return c;
+}
+// Les trois étapes se cochent au fur et à mesure
+function majEtapes(fini) {
+  $("etape-cle").classList.toggle("fait", $("cle").value.trim() !== "");
+  $("etape-pdf").classList.toggle("fait", files.size > 0);
+  if (fini !== undefined) $("etape-go").classList.toggle("fait", fini);
+}
+$("cle").addEventListener("input", () => majEtapes());
+// Glisser-déposer : les fichiers qui ne sont pas des PDF sont ignorés
+const depot = $("depot");
+for (const ev of ["dragenter", "dragover"]) depot.addEventListener(ev, (e) => { e.preventDefault(); if (!$("fichiers").disabled) depot.classList.add("survol"); });
+for (const ev of ["dragleave", "drop"]) depot.addEventListener(ev, () => depot.classList.remove("survol"));
+depot.addEventListener("drop", (e) => {
+  e.preventDefault();
+  if ($("fichiers").disabled) return;
+  const pdf = [...e.dataTransfer.files].filter((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
+  if (!pdf.length) return secouer(depot);
+  const lot = new DataTransfer();
+  pdf.forEach((f) => lot.items.add(f));
+  $("fichiers").files = lot.files;
+  $("fichiers").dispatchEvent(new Event("change"));
+});
+
 $("fichiers").addEventListener("change", (e) => {
   files.clear();
   for (const file of [...e.target.files].sort((a, b) => a.name.localeCompare(b.name))) files.set(file.name, file);
@@ -207,6 +352,8 @@ $("fichiers").addEventListener("change", (e) => {
   $("final").replaceChildren();
   filtrer();
   $("lancer").disabled = $("traiter").disabled = files.size === 0;
+  $("avance").hidden = true;
+  majEtapes(false);
 });
 
 // Un document, dans l'ordre de l'énoncé. Chaque résultat est gardé même si l'étape suivante échoue.
@@ -236,14 +383,24 @@ async function traiter(file, cle, fiche) {
 let filtre = "", filtreType = "";
 const ORDRE = ["facture", "offre", "autre", "a_trier", "non_trie"]; // les documents sont rangés par type
 const visible = (e) => (filtre === "" || e.dataset.statut === filtre) && (filtreType === "" || e.dataset.type === filtreType);
-const ranger = (zone) => zone.replaceChildren(...[...zone.children].sort((a, b) => ORDRE.indexOf(a.dataset.type) - ORDRE.indexOf(b.dataset.type) || a.dataset.nom.localeCompare(b.dataset.nom)));
+// Seuls les éléments mal placés bougent : les autres cartes ne rejouent pas leur animation
+const ranger = (zone) => {
+  const tri = [...zone.children].sort((a, b) => ORDRE.indexOf(a.dataset.type) - ORDRE.indexOf(b.dataset.type) || a.dataset.nom.localeCompare(b.dataset.nom));
+  tri.forEach((e, i) => { if (zone.children[i] !== e) zone.insertBefore(e, zone.children[i] || null); });
+};
+const poser = (span, n) => {
+  const t = n ? String(n) : "";
+  if (span.textContent === t) return;
+  span.textContent = t;
+  if (t && MOUVEMENT) rejouer(span, "saute");
+};
 const filtrer = () => {
   const cartes = [...$("cartes").children];
   bilan(cartes);
   for (const c of cartes) c.hidden = !visible(c);
   for (const tr of $("final").children) tr.hidden = !visible(tr);
   for (const b of document.querySelectorAll("button[data-type]"))
-    b.lastElementChild.textContent = cartes.filter((c) => !b.dataset.type || c.dataset.type === b.dataset.type).length || "";
+    poser(b.lastElementChild, cartes.filter((c) => !b.dataset.type || c.dataset.type === b.dataset.type).length);
   // Récapitulatif : chaque document à vérifier et ses raisons, au même endroit
   const aVoir = cartes.filter((c) => c.dataset.statut === "à vérifier" && visible(c));
   const titreRecap = element("h3", `Pourquoi vérifier ${aVoir.length} document${aVoir.length > 1 ? "s" : ""}`);
@@ -255,7 +412,7 @@ const filtrer = () => {
   $("recap").replaceChildren(titreRecap, ...lignesRecap);
   $("recap").hidden = aVoir.length === 0 || filtre === "ok";
   for (const b of document.querySelectorAll("[data-filtre]"))
-    b.lastElementChild.textContent = cartes.filter((c) => !b.dataset.filtre || c.dataset.statut === b.dataset.filtre).length || "";
+    poser(b.lastElementChild, cartes.filter((c) => !b.dataset.filtre || c.dataset.statut === b.dataset.filtre).length);
 };
 const dateSuisse = (d) => d?.split("-").reverse().join(".");
 const montantSuisse = (n) => n.toFixed(2).replace(/\B(?=(\d{3})+\.)/g, "'");
@@ -285,8 +442,8 @@ function bilan(cartes) {
   const somme = (liste) => liste.filter((c) => c.dataset.type === "facture").reduce((s, c) => s + (Number(c.dataset.total) || 0), 0);
   const aVoir = cartes.filter((c) => c.dataset.statut === "à vérifier");
   const regles = cartes.length - aVoir.length;
-  $("bilan-total").textContent = "CHF " + montantSuisse(somme(cartes));
-  $("bilan-verifier").textContent = "CHF " + montantSuisse(somme(aVoir));
+  compter($("bilan-total"), somme(cartes), (v) => "CHF " + montantSuisse(v));
+  compter($("bilan-verifier"), somme(aVoir), (v) => "CHF " + montantSuisse(v));
   $("bilan-barre").value = cartes.length ? regles / cartes.length : 0;
   $("bilan-texte").textContent = cartes.length ? `${regles} document(s) réglé(s) sur ${cartes.length}` : "Aucun document traité";
 }
@@ -417,10 +574,11 @@ function formulaire(nom, fiche, resultat, file) {
   valider.type = "button";
   form.append(enregistrer, valider);
   const terminer = (valide) => {
-    if (!type.value) return type.focus(); // un document sans type ne peut être ni contrôlé ni validé
+    if (!type.value) { secouer(type); return type.focus(); } // un document sans type ne peut être ni contrôlé ni validé
     appliquer();
     fiche.validation = valide ? jourCourant() : null;
     redessiner(nom, fiche, controlerFiche(fiche, jourCourant()), file);
+    annoncer(`${nom} : ${valide ? "validé à la main" : "recontrôlé"}`);
   };
   form.addEventListener("submit", (e) => { e.preventDefault(); terminer(false); });
   valider.addEventListener("click", () => terminer(true));
@@ -431,18 +589,26 @@ function afficher(nom, fiche, resultat, file) {
   const d = fiche.donnees;
   const type = fiche.type === "a_trier" ? "à trier à la main" : fiche.type ?? "non trié";
   const statut = fiche.validation ? "validé" : resultat.statut;
-  const carte = element("article", undefined, "carte " + (statut === "validé" ? "valide" : fiche.type === "a_trier" ? "trier" : statut === "ok" ? "ok" : ""));
+  const carte = element("article", undefined, "carte nouvelle " + (statut === "validé" ? "valide" : fiche.type === "a_trier" ? "trier" : statut === "ok" ? "ok" : ""));
+  setTimeout(() => carte.classList.remove("nouvelle"), 1500);
   const rangement = fiche.type ?? "non_trie";
   Object.assign(carte.dataset, { statut, type: rangement, nom, motifs: resultat.motifs.join(" · ") });
   const haut = element("div", undefined, "haut");
-  haut.append(element("span", type), element("span", statut, "pastille"));
+  const pastille = element("span", undefined, "pastille"); // le signe double la couleur : ✓ réglé, ! à vérifier
+  if (statut === "à vérifier") pastille.append("! "); else pastille.append(coche());
+  pastille.append(statut);
+  haut.append(element("span", type), pastille);
   const total = d?.montant_ttc ?? d?.total_ttc;
   carte.dataset.total = total ?? "";
   const detail = element("details");
   detail.append(element("summary", "La fiche complète"), element("pre", JSON.stringify({ ...fiche, ...resultat }, null, 2)));
   carte.append(haut, element("h3", d?.fournisseur ?? nom.replace(/\.pdf$/i, "")),
     element("div", [nom, dateSuisse(d?.date)].filter(Boolean).join(" · "), "fichier"));
-  if (total !== null && total !== undefined) carte.append(element("p", `${d.devise ?? ""} ${montantSuisse(total)}`.trim(), "montant"));
+  let nombre = null;
+  if (total !== null && total !== undefined) {
+    nombre = element("p", `${d.devise ?? ""} ${montantSuisse(total)}`.trim(), "montant");
+    carte.append(nombre);
+  }
   if (resultat.motifs.length) {
     const bloc = element("div", undefined, "pourquoi"), liste = element("ul");
     for (const m of resultat.motifs) liste.append(element("li", m));
@@ -455,6 +621,7 @@ function afficher(nom, fiche, resultat, file) {
   if (file) carte.append(apercuPDF(file));
   ajouterAuTableau(nom, type, d, fiche.validation ? { statut, motifs: resultat.motifs.map((m) => "accepté : " + m) } : resultat, rangement);
   $("cartes").appendChild(carte);
+  if (nombre) compter(nombre, total, (v) => `${d.devise ?? ""} ${montantSuisse(v)}`.trim());
   ranger($("cartes"));
   ranger($("final"));
   filtrer();
@@ -463,6 +630,10 @@ function afficher(nom, fiche, resultat, file) {
 $("traiter").addEventListener("click", async () => {
   const cle = $("cle").value.trim();
   $("traiter").disabled = $("fichiers").disabled = true;
+  document.body.classList.add("occupe");
+  $("avance").hidden = false;
+  $("avance").value = 0;
+  majEtapes(false);
   $("cartes").replaceChildren();
   $("final").replaceChildren();
   filtrer();
@@ -470,7 +641,10 @@ $("traiter").addEventListener("click", async () => {
   const aujourdhui = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
   let i = 0;
   for (const [nom, file] of files) {
-    $("avancement").textContent = `Document ${++i} sur ${files.size} : ${nom}`;
+    permuter($("avancement"), `Document ${++i} sur ${files.size} : ${nom}`);
+    permuter($("traiter"), `Traitement ${i} / ${files.size}`);
+    $("avance").value = (i - 1) / files.size;
+    $("attente").replaceChildren(squelette(nom));
     const fiche = { type: null, raison: "", qr: null, total_texte: null, donnees: null };
     let resultat;
     try {
@@ -481,10 +655,17 @@ $("traiter").addEventListener("click", async () => {
     } catch (err) {
       resultat = { statut: "à vérifier", motifs: ["erreur : " + err.message] };
     }
+    $("attente").replaceChildren();
     afficher(nom, fiche, resultat, file);
+    $("avance").value = i / files.size;
   }
-  $("avancement").textContent = `${files.size} document(s)`;
+  permuter($("avancement"), `${files.size} document(s)`);
+  permuter($("traiter"), "Traiter les documents");
+  document.body.classList.remove("occupe");
   $("traiter").disabled = $("fichiers").disabled = false;
+  majEtapes(true);
+  const aVerifier = [...$("cartes").children].filter((c) => c.dataset.statut === "à vérifier").length;
+  annoncer(aVerifier ? `${files.size} documents traités, ${aVerifier} à vérifier` : `${files.size} documents traités, tout est réglé`);
 });
 
 $("lancer").addEventListener("click", async () => {
