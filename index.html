@@ -379,7 +379,7 @@
   .lecteur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .etapes, #recap { display: none !important; }
   @media (min-width: 900px) {
-    .commandes { grid-template-columns: minmax(220px, 1fr) minmax(300px, 1.4fr) auto; align-items: center; gap: 8px 12px; padding: 14px 16px 10px; }
+    .commandes { grid-template-columns: minmax(220px, 1fr) minmax(300px, 1.4fr) auto; align-items: center; gap: 8px 12px; padding: 14px 16px; }
     .commandes label, .commandes #traiter { height: 48px; box-sizing: border-box; margin: 0; }
     .commandes .champ { display: block; position: relative; }
     .commandes .champ input { height: 48px; margin: 0; padding: 0 18px; box-sizing: border-box; }
@@ -422,7 +422,7 @@
   <label class="champ"><span class="lecteur">Clé OpenAI (elle n'est pas enregistrée)</span><input id="cle" type="password" autocomplete="off" placeholder="Clé OpenAI (facultative)"></label>
   <label class="depot" id="depot"><span>Glissez les PDF ici ou</span><input id="fichiers" type="file" accept="application/pdf" multiple></label>
   <button id="traiter" disabled>Traiter les documents</button>
-  <small>Sans clé, seul le code QR est lu. Avec une clé, jusqu'à deux appels payants par document.</small>
+  
 </aside>
 
 <section>
