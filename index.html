@@ -417,6 +417,22 @@
   body.design2.theme-verre .entete .bilan progress::-webkit-progress-bar { background: #1d1b2622; border-radius: 99px; }
   body.design2.theme-verre .entete .bilan progress::-webkit-progress-value { background: #ef7d3c; border-radius: 99px; }
   body.design2.theme-verre .entete .bilan progress::-moz-progress-bar { background: #ef7d3c; border-radius: 99px; }
+  /* Tableau des tests : colonnes fixes, une ligne par champ, verre sombre */
+  #resultats h3 { margin: 4px 0 12px; font-size: 1.05rem; font-weight: 600; }
+  #resultats > div p { margin: 6px 0; color: #ffffffcc; }
+  table.test { table-layout: fixed; width: 100%; min-width: 620px; border-collapse: separate; border-spacing: 0; font-size: 13px; background: #ffffff0f; color: #fff; border: 1px solid #ffffff2e; border-radius: 18px; overflow: hidden; }
+  table.test .c-doc { width: 22%; } table.test .c-champ { width: 19%; } table.test .c-val { width: 22%; } table.test .c-res { width: 15%; }
+  table.test th { padding: 10px 14px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #ffffffb3; background: #ffffff14; border-bottom: 1px solid #ffffff2e; }
+  table.test td { padding: 8px 14px; vertical-align: middle; border-bottom: 1px solid #ffffff14; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  table.test tr.debut-doc td { border-top: 1px solid #ffffff40; }
+  table.test td.repete { color: transparent; user-select: none; }
+  table.test td:nth-child(2) { color: #ffffffcc; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; }
+  table.test td:nth-child(3), table.test td:nth-child(4) { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; }
+  table.test td:last-child { white-space: nowrap; font-weight: 600; }
+  table.test td.ok { color: #8fd3b0; } table.test td.ko { color: #ffb066; }
+  table.test td.ok::before, table.test td.ko::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: currentColor; }
+  table.test tbody tr:last-child td { border-bottom: 0; }
+  @media (max-width: 640px) { table.test { font-size: 12px; } }
 </style>
 </head>
 <body class="design2 theme-verre">
@@ -1181,10 +1197,15 @@ $("lancer").addEventListener("click", async () => {
   titre.textContent = `Jeu de référence : ${ref.justes} / ${ref.total} champs justes`
     + (LECTEURS.modele ? "" : " (sans clé : le modèle n'est pas testé)");
   const table = document.createElement("table");
-  table.innerHTML = "<thead><tr><th>Document</th><th>Champ</th><th>Attendu</th><th>Obtenu</th><th>Résultat</th></tr></thead><tbody></tbody>";
+  table.className = "test";
+  table.innerHTML = "<colgroup><col class=\"c-doc\"><col class=\"c-champ\"><col class=\"c-val\"><col class=\"c-val\"><col class=\"c-res\"></colgroup><thead><tr><th>Document</th><th>Champ</th><th>Attendu</th><th>Obtenu</th><th>Résultat</th></tr></thead><tbody></tbody>";
+  let precedent = null;
   for (const l of ref.lignes) {
     ligne(table.tBodies[0], [l.nom, `${l.groupe}.${l.champ}`, JSON.stringify(l.attendu),
       l.erreur || JSON.stringify(l.obtenu), l.juste ? "juste" : "faux"], l.juste ? "ok" : "ko");
+    const tr = table.tBodies[0].lastChild;
+    if (l.nom !== precedent) tr.classList.add("debut-doc"); else tr.cells[0].classList.add("repete");
+    precedent = l.nom;
   }
   const stab = document.createElement("div");
   const doc = files.get("05-facture-menuiserie.pdf");
