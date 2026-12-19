@@ -904,43 +904,49 @@ const neigeRegler = (v) => { neige.cible = v; animerNeige(); };
 dessinerNeige();
 
 // Skieur : descend la piste dessinée dans le paysage, une fois par minute d'attente
-// Pilotage : flèches gauche et droite (ou toucher le côté gauche ou droit de l'en-tête) écartent le skieur de la piste
-const ski = { dx: 0, vise: 0, face: 1, enCours: false };
-const LARGEUR_SKI = 46; // écart maximal de part et d'autre de la piste, en unités du paysage
+// Pilotage : flèches gauche et droite (ou toucher le côté gauche ou droit de l'en-tête) déplacent le skieur sur la montagne.
+// La position est gardée : lâcher la touche le laisse où il est, il continue à descendre tout droit.
+const ski = { dx: 0, v: 0, gauche: false, droite: false, face: 1, enCours: false };
+const X_MIN = 330, X_MAX = 820, VITESSE_SKI = 150; // largeur de la montagne et vitesse latérale, en unités du paysage
+const champTexte = (cible) => cible?.matches?.("input:not([type=file]):not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable]");
 addEventListener("keydown", (e) => {
-  if (!ski.enCours || e.target.closest?.("input, textarea, select, [contenteditable]")) return;
-  if (e.key === "ArrowLeft") ski.vise = -LARGEUR_SKI;
-  else if (e.key === "ArrowRight") ski.vise = LARGEUR_SKI;
-  else return;
+  if (!ski.enCours || champTexte(e.target) || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+  ski[e.key === "ArrowLeft" ? "gauche" : "droite"] = true;
   e.preventDefault(); // les flèches pilotent le skieur, la page ne défile pas pendant la descente
-});
-addEventListener("keyup", (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") ski.vise = 0; });
+}, true);
+addEventListener("keyup", (e) => {
+  if (e.key === "ArrowLeft") ski.gauche = false;
+  if (e.key === "ArrowRight") ski.droite = false;
+}, true);
+addEventListener("blur", () => { ski.gauche = ski.droite = false; });
 $("scene").parentElement.addEventListener("pointerdown", (e) => {
   if (!ski.enCours || e.target.closest("a, button, input, label")) return;
   const r = e.currentTarget.getBoundingClientRect();
-  ski.vise = e.clientX < r.left + r.width / 2 ? -LARGEUR_SKI : LARGEUR_SKI;
+  ski[e.clientX < r.left + r.width / 2 ? "gauche" : "droite"] = true;
 });
-addEventListener("pointerup", () => { ski.vise = 0; });
+addEventListener("pointerup", () => { ski.gauche = ski.droite = false; });
 
-// Skieur : descend la piste dessinée dans le paysage, une fois par traitement puis chaque minute d'attente
+// Skieur : descend de la piste depuis le sommet, une fois par traitement puis chaque minute d'attente
 function descendreSkieur() {
   if (!MOUVEMENT || ski.enCours) return; // mouvement réduit : pas d'animation ; un seul skieur à la fois
-  const piste = $("piste-ski"), skieur = $("skieur"), total = piste.getTotalLength(), duree = 9000, debut = performance.now();
-  ski.enCours = true; ski.dx = 0; ski.vise = 0;
+  const piste = $("piste-ski"), skieur = $("skieur"), total = piste.getTotalLength(), duree = 12000, debut = performance.now();
+  ski.enCours = true; ski.dx = 0; ski.v = 0; ski.gauche = ski.droite = false;
   let avant = debut;
   const pas = (t) => {
     const dt = Math.min((t - avant) / 1000, 0.1); avant = t;
     const k = Math.min((t - debut) / duree, 1), e = k * k * (3 - 2 * k) * 0.35 + k * 0.65; // départ et arrivée doux
-    ski.dx += (ski.vise - ski.dx) * (1 - Math.exp(-dt * 6)); // virage progressif
     const a = piste.getPointAtLength(total * e), b = piste.getPointAtLength(Math.min(total * e + 2, total));
-    // Il regarde du côté où il file : la flèche tenue l'emporte, sinon le sens de la piste
-    if (ski.vise !== 0) ski.face = Math.sign(ski.vise); else if (Math.abs(b.x - a.x) > 0.3) ski.face = Math.sign(b.x - a.x);
-    const penche = Math.max(-12, Math.min(12, (ski.vise - ski.dx) * 0.25)); // il s'incline un peu plus dans le virage
-    const pente = 26 + Math.abs(penche); // skis posés sur la pente
+    // Vitesse latérale : monte vite quand une flèche est tenue, retombe doucement quand on la lâche
+    const vise = ((ski.droite ? 1 : 0) - (ski.gauche ? 1 : 0)) * VITESSE_SKI;
+    ski.v += (vise - ski.v) * (1 - Math.exp(-dt * 8));
+    ski.dx = Math.max(X_MIN - a.x, Math.min(X_MAX - a.x, ski.dx + ski.v * dt)); // reste sur la montagne
+    if (Math.abs(ski.v) > 8) ski.face = Math.sign(ski.v); else if (Math.abs(b.x - a.x) > 0.3) ski.face = Math.sign(b.x - a.x);
+    const penche = Math.max(-12, Math.min(12, Math.abs(ski.v) * 0.1)); // il se penche dans le virage
+    const pente = 26 + penche; // skis posés sur la pente
     skieur.setAttribute("transform", `translate(${a.x + ski.dx} ${a.y}) rotate(${pente * ski.face}) scale(${ski.face} 1)`);
     skieur.setAttribute("opacity", String(Math.min(1, k * 12, (1 - k) * 8)));
     if (k < 1) requestAnimationFrame(pas);
-    else { skieur.setAttribute("opacity", "0"); ski.enCours = false; ski.dx = 0; }
+    else { skieur.setAttribute("opacity", "0"); ski.enCours = false; ski.dx = 0; ski.v = 0; }
   };
   requestAnimationFrame(pas);
 }
