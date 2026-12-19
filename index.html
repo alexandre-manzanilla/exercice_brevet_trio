@@ -409,6 +409,14 @@
   .courrier-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .courrier-actions button { width: auto; flex: 1 1 140px; }
   .courrier-actions button:first-child { background: #ef7d3c; color: #1a1006; border-color: transparent; font-weight: 700; flex-grow: 2; }
+  /* Carte des totaux : largeur selon les montants, marges égales, barre arrondie */
+  body.design2.theme-verre .entete .bilan { width: fit-content; min-width: min(100%, 380px); max-width: 100%; box-sizing: border-box; padding: 14px 22px 12px; }
+  body.design2.theme-verre .entete .bilan div { justify-content: space-between; flex-wrap: wrap; gap: 6px 28px; }
+  body.design2.theme-verre .entete .bilan strong { font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); }
+  body.design2.theme-verre .entete .bilan progress { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 8px; margin: 10px 0 6px; border: 0; border-radius: 99px; background: #1d1b2622; overflow: hidden; }
+  body.design2.theme-verre .entete .bilan progress::-webkit-progress-bar { background: #1d1b2622; border-radius: 99px; }
+  body.design2.theme-verre .entete .bilan progress::-webkit-progress-value { background: #ef7d3c; border-radius: 99px; }
+  body.design2.theme-verre .entete .bilan progress::-moz-progress-bar { background: #ef7d3c; border-radius: 99px; }
 </style>
 </head>
 <body class="design2 theme-verre">
