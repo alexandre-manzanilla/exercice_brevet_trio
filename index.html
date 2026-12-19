@@ -391,6 +391,25 @@
   @media (min-width: 900px) and (max-width: 1099px) { .commandes { grid-template-columns: 1fr 1fr; } .commandes #traiter { grid-column: 1 / -1; } }
   @media (max-width: 899px) { .commandes .depot { display: flex; flex-direction: column; gap: 6px; align-items: stretch; text-align: center; text-transform: none; } .commandes small { text-align: left; } }
   .commandes input::placeholder { color: #ffffff99; opacity: 1; }
+
+  .barre-tableau { margin-top: 28px; }
+  .barre-tableau h2 { margin: 0 auto 0 0; }
+  button.export { width: auto; padding: 0 22px; background: #8fd3b02e; color: #c9f0dc; border: 1px solid #8fd3b080; font-weight: 600; }
+  button.export:hover:not(:disabled) { background: #8fd3b04d; }
+  /* Courrier au fournisseur */
+  button.courrier { background: none; color: #ffd9b8; border: 1px solid #ef7d3c99; margin-top: 8px; font-weight: 600; }
+  button.courrier:hover { background: #ef7d3c26; }
+  button.courrier.petit { min-height: 32px; padding: 0 12px; margin-top: 6px; font-size: 12px; width: auto; }
+  dialog#courrier { width: min(640px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: clamp(16px, 3vw, 24px); border: 1px solid #ffffff3d; border-radius: 28px; background: #121b2cf2; color: #fff; box-shadow: 0 30px 80px #000a; }
+  dialog#courrier::backdrop { background: #060a14b3; backdrop-filter: blur(6px); }
+  dialog#courrier h2 { margin: 0 0 6px; font-size: 1.4rem; }
+  .courrier-note { margin: 0 0 12px; color: #ffffffb3; font-size: 13px; line-height: 1.4; }
+  dialog#courrier label { display: block; margin-bottom: 10px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #ffffffb3; }
+  dialog#courrier input, dialog#courrier textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 10px 14px; font: inherit; font-size: 15px; text-transform: none; letter-spacing: 0; color: #fff; background: #ffffff1a; border: 1px solid #ffffff59; border-radius: 16px; }
+  dialog#courrier textarea { resize: vertical; line-height: 1.45; }
+  .courrier-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .courrier-actions button { width: auto; flex: 1 1 140px; }
+  .courrier-actions button:first-child { background: #ef7d3c; color: #1a1006; border-color: transparent; font-weight: 700; flex-grow: 2; }
 </style>
 </head>
 <body class="design2 theme-verre">
@@ -448,7 +467,7 @@
 <div id="cartes"></div>
 <div id="attente" aria-hidden="true"></div>
 
-<h2 style="margin-top:36px">Tableau final</h2>
+<div class="barre barre-tableau"><h2>Tableau final</h2><button type="button" id="export" class="export" disabled>Exporter en Excel</button></div>
 <div class="tableau"><table>
   <thead><tr><th>Document</th><th>Type</th><th>Fournisseur</th><th>Date</th><th>Numéro</th><th>HT</th><th>TVA</th><th>TTC</th><th>Validité</th><th>Lignes (désignation, quantité, prix)</th><th>Statut</th><th>Motifs</th></tr></thead>
   <tbody id="final"></tbody>
@@ -463,8 +482,10 @@
 </section>
 </main>
 <dialog id="revue" aria-labelledby="revue-titre"></dialog>
+<dialog id="courrier" aria-labelledby="courrier-titre"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="qr.js"></script>
@@ -789,6 +810,7 @@ function ouvrirRevue(nom, choix) {
     for (const [l, v] of lignes) rep.append(element("dt", l), element("dd", montantSuisse(v)));
     champs.append(rep);
   }
+  if (aCorriger(fiche, statut)) champs.append(boutonCourrier(nom, "courrier"));
   const form = formulaire(nom, fiche, resultat, file);
   form.open = true;
   form.classList.add("grand");
@@ -955,6 +977,88 @@ function formulaire(nom, fiche, resultat, file) {
   return bloc;
 }
 
+
+// Courrier au fournisseur : un brouillon écrit par le programme (sans IA, sans coût), que Sylvain relit, modifie et envoie lui-même
+// Export Excel : le tableau final tel qu'il est affiché, les montants en vrais nombres (SheetJS, écriture seule)
+function exporterExcel() {
+  if (typeof XLSX === "undefined") return annoncer("Bibliothèque Excel non chargée : vérifie la connexion");
+  const table = document.querySelector(".tableau table");
+  const entetes = [...table.tHead.rows[0].cells].map((c) => c.textContent);
+  const nombres = new Set([5, 6, 7]); // HT, TVA, TTC
+  const lignes = [...$("final").rows].filter((tr) => !tr.hidden).map((tr) => [...tr.cells].map((c, i) => {
+    const texte = c.firstChild ? c.firstChild.textContent.trim().replace(/^—$/, "") : "";
+    if (nombres.has(i) && texte) { const n = Number(texte.replace(/'/g, "")); return Number.isNaN(n) ? texte : n; }
+    return i === 11 ? texte : c.textContent.trim().replace(/^—$/, "");
+  }));
+  const feuille = XLSX.utils.aoa_to_sheet([entetes, ...lignes]);
+  feuille["!cols"] = entetes.map((_, i) => ({ wch: [30, 9, 30, 12, 14, 12, 10, 12, 12, 50, 12, 60][i] || 14 }));
+  feuille["!freeze"] = { xSplit: 0, ySplit: 1 };
+  for (let r = 1; r <= lignes.length; r++) for (const c of [5, 6, 7]) { const cell = feuille[XLSX.utils.encode_cell({ r, c })]; if (cell && cell.t === "n") cell.z = "#,##0.00"; }
+  const classeur = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(classeur, feuille, "Tableau final");
+  XLSX.writeFile(classeur, `pipeline-documents-${jourCourant()}.xlsx`);
+  annoncer(`${lignes.length} ligne(s) exportée(s) vers Excel`);
+}
+$("export").addEventListener("click", exporterExcel);
+new MutationObserver(() => { $("export").disabled = $("final").rows.length === 0; }).observe($("final"), { childList: true });
+
+const SIGNATURE = "Hôtel Les Mélèzes SA, Champéry";
+function motifPourFournisseur(m) {
+  const ecart = m.match(/^Les montants ne concordent pas : code QR (\d+(?:\.\d+)?), facture (\d+(?:\.\d+)?), écart (\d+(?:\.\d+)?)/);
+  if (ecart) return `le montant du code QR de paiement (${montantSuisse(Number(ecart[1]))}) diffère du total de la facture (${montantSuisse(Number(ecart[2]))}), soit un écart de ${montantSuisse(Number(ecart[3]))}`;
+  if (/ne contient pas de montant/i.test(m)) return "le code QR de paiement ne contient pas de montant";
+  if (m === "pas de QR-facture") return "la facture ne comporte pas de QR-facture";
+  if (m === "HT + TVA différent du TTC") return "le montant HT additionné à la TVA ne correspond pas au montant TTC";
+  const net = m.replace(/\s*[:,.]?\s*(ne pas payer|le reporter)[\s\S]*$/i, "").trim();
+  return net.charAt(0).toLowerCase() + net.slice(1);
+}
+function brouillonFournisseur(fiche, resultat) {
+  const d = fiche.donnees || {};
+  const total = d.montant_ttc != null ? `${d.devise ?? "CHF"} ${montantSuisse(d.montant_ttc)}` : null;
+  const refs = [d.numero ? `n° ${d.numero}` : null, d.date ? `du ${dateSuisse(d.date)}` : null, total ? `d'un montant de ${total}` : null].filter(Boolean).join(" ");
+  const points = resultat.motifs.map((m) => "- " + motifPourFournisseur(m)).join("\n");
+  return {
+    objet: `Facture${d.numero ? " " + d.numero : ""} : demande de correction`,
+    texte: `Bonjour,\n\nNous avons bien reçu votre facture ${refs}.\n\nÀ la vérification, nous avons relevé ${resultat.motifs.length > 1 ? "les points suivants" : "le point suivant"} :\n${points}\n\nPourriez-vous nous renvoyer une facture corrigée ? Nous la traiterons dès réception.\n\nMerci d'avance et meilleures salutations,\n${SIGNATURE}`,
+  };
+}
+function ecrireAuFournisseur(nom) {
+  const doc = documents.get(nom);
+  if (!doc) return;
+  const { fiche, resultat } = doc, { objet, texte } = brouillonFournisseur(fiche, resultat);
+  const dlg = $("courrier");
+  const titre = element("h2", "Courrier au fournisseur");
+  titre.id = "courrier-titre";
+  const note = element("p", `Brouillon pour ${fiche.donnees?.fournisseur ?? nom}, écrit d'après les points à vérifier. Rien n'est envoyé d'ici : tu relis, tu modifies, puis tu choisis.`, "courrier-note");
+  const champ = (libelle, controle) => { const l = element("label", libelle); l.append(controle); return l; };
+  const a = element("input"); a.type = "email"; a.placeholder = "adresse du fournisseur"; a.autocomplete = "off";
+  const o = element("input"); o.value = objet;
+  const t = element("textarea"); t.value = texte; t.rows = 14;
+  const ouvrir = element("button", "Ouvrir dans ma messagerie"); ouvrir.type = "button";
+  const copier = element("button", "Copier le texte", "secondaire"); copier.type = "button";
+  const fermer = element("button", "Fermer", "secondaire"); fermer.type = "button";
+  ouvrir.addEventListener("click", () => {
+    location.href = `mailto:${encodeURIComponent(a.value.trim())}?subject=${encodeURIComponent(o.value)}&body=${encodeURIComponent(t.value)}`;
+    annoncer("Brouillon ouvert dans ta messagerie : à toi de l'envoyer");
+  });
+  copier.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(`${o.value}\n\n${t.value}`); annoncer("Texte copié"); } catch { t.select(); annoncer("Copie refusée : le texte est sélectionné"); }
+  });
+  fermer.addEventListener("click", () => dlg.close());
+  const actions = element("div", undefined, "courrier-actions");
+  actions.append(ouvrir, copier, fermer);
+  dlg.replaceChildren(titre, note, champ("À", a), champ("Objet", o), champ("Message", t), actions);
+  dlg.showModal();
+  a.focus();
+}
+function boutonCourrier(nom, classe) {
+  const b = element("button", "Écrire au fournisseur", classe);
+  b.type = "button";
+  b.addEventListener("click", () => ecrireAuFournisseur(nom));
+  return b;
+}
+const aCorriger = (fiche, statut) => fiche.type === "facture" && statut === "à vérifier";
+
 function afficher(nom, fiche, resultat, file) {
   const d = fiche.donnees;
   const type = fiche.type === "a_trier" ? "à trier à la main" : fiche.type ?? "non trié";
@@ -988,11 +1092,14 @@ function afficher(nom, fiche, resultat, file) {
     const examiner = element("button", "Examiner en grand", "examiner");
     examiner.type = "button";
     examiner.addEventListener("click", () => ouvrirRevue(nom));
-    carte.append(examiner, formulaire(nom, fiche, resultat, file));
+    carte.append(examiner);
+    if (aCorriger(fiche, statut)) carte.append(boutonCourrier(nom, "courrier"));
+    carte.append(formulaire(nom, fiche, resultat, file));
   }
   carte.append(detail);
   if (file) carte.append(apercuPDF(file));
   ajouterAuTableau(nom, type, d, fiche.validation ? { statut, motifs: resultat.motifs.map((m) => "accepté : " + m) } : resultat, rangement);
+  if (aCorriger(fiche, statut)) $("final").lastChild.cells[11].append(element("br"), boutonCourrier(nom, "courrier petit"));
   $("cartes").appendChild(carte);
   if (nombre) compter(nombre, total, (v) => `${d.devise ?? ""} ${montantSuisse(v)}`.trim());
   ranger($("cartes"));
