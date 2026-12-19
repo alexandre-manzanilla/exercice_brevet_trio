@@ -71,16 +71,12 @@
   .tests button { max-width: 340px; }
   .tests > p span { display: block; margin-top: 8px; color: #999; font-size: 13px; }
   .choix-design { display: flex; gap: 6px; justify-content: flex-start; padding: 10px 0; }
-  .lien-app2 { margin-right: auto; padding: 8px 16px; font-size: 12px; font-weight: 700; color: inherit; text-decoration: none; border: 1px solid currentColor; border-radius: 999px; }
-  .lien-app2:hover, .lien-app2:focus-visible { background: #fff; color: #000; border-color: #fff; }
-  .design2 .lien-app2:hover, .design2 .lien-app2:focus-visible { background: var(--encre); color: #fff; border-color: var(--encre); }
   .bilan { display: none; }
 
   /* Design 2 : clair, vert menthe et bleu */
   body.design2 { --fond:#f1fdf4; --vert-fonce:#5ecba1; --encre:#10302a; --bleu:#2f63e8; --bleu-clair:#7fb0f8; --menthe:#dcf6e7;
     background: var(--fond); color: var(--encre); font-family: Poppins, "Avenir Next", "Helvetica Neue", Arial, sans-serif; }
   .design2 .choix-design { background: var(--vert-fonce); margin: 0 -16px; padding: 10px 16px; color: var(--encre); }
-  .lien-app2 { padding: 8px 14px; }
   .design2 header { background: var(--vert-fonce); color: var(--encre); border-radius: 0 0 48px 48px; text-align: center; }
   .design2 header h1 { font-size: clamp(1.8rem, 6vw, 2.8rem); font-weight: 600; text-transform: none; }
   .design2 .bilan { display: block; max-width: 520px; margin: 16px auto 0; text-align: left; }
@@ -263,21 +259,20 @@
   @keyframes rebond { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-5px); opacity: 1; } }
   button.fait { background: #12b76a !important; color: #fff !important; border-color: #12b76a !important; }
   .choix-design { flex-wrap: wrap; align-items: center; }
-  .lien-app2 { white-space: nowrap; flex: none; }
 
   /* Thème Verre : verre liquide 2.0 sur fond uni, états de l'IA */
-  body.design2.theme-verre { --fond: #0b0a1f; --encre: #fff; --vert-fonce: #ffffff29; --menthe: #ffffff1c; --bleu: #a9ccff; --bleu-clair: #c7b8ff; --alerte: #ffd166; background: #0e1424 linear-gradient(180deg, #172036 0%, #0e1424 60%) fixed; color: #fff; }
+  body.design2.theme-verre { --fond: #0e1424; --encre: #fff; --vert-fonce: #ffffff29; --menthe: #ffffff1c; --bleu: #b9d0ea; --bleu-clair: #b9d0ea; --alerte: #ffb066; background: #0e1424 linear-gradient(180deg, #1a2638 0%, #0e1424 70%) fixed; color: #fff; }
   body.design2.theme-verre .choix-design { background: #ffffff12; backdrop-filter: blur(18px); color: #fff; }
   body.design2.theme-verre header { background: none; color: #fff; text-align: left; padding: 28px 8px 10px; }
-  body.design2.theme-verre header h1 { font-size: clamp(2.6rem, 8vw, 6rem); font-weight: 700; letter-spacing: -.04em; line-height: .95; background: linear-gradient(95deg, #fff 20%, #c7b8ff 55%, #ff9ec7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  body.design2.theme-verre header h1 { font-size: clamp(2.6rem, 8vw, 6rem); font-weight: 700; letter-spacing: -.04em; line-height: .95; color: #fff; }
   body.design2.theme-verre .bilan { margin: 18px 0 0; max-width: 560px; text-align: left; }
   body.design2.theme-verre .bilan strong { font-size: clamp(1.6rem, 6vw, 2.6rem); }
   body.design2.theme-verre .commandes, body.design2.theme-verre .carte, body.design2.theme-verre .carte.ok, body.design2.theme-verre .carte.valide, body.design2.theme-verre .carte.trier, body.design2.theme-verre #recap, body.design2.theme-verre .reperes, body.design2.theme-verre .revue-pdf, body.design2.theme-verre .tableau, body.design2.theme-verre .corriger.grand form, body.design2.theme-verre .carte.squelette {
     background: linear-gradient(145deg, #ffffff2e, #ffffff12); color: #fff; border: 1px solid #ffffff3d; border-left-width: 1px;
     backdrop-filter: blur(26px) saturate(1.7); -webkit-backdrop-filter: blur(26px) saturate(1.7);
     box-shadow: inset 0 1px 0 #ffffff66, inset 0 -1px 0 #ffffff14, 0 24px 60px #0000004d; }
-  body.design2.theme-verre .carte { border-left: 4px solid #a9ccff; } body.design2.theme-verre .carte.ok, body.design2.theme-verre .carte.valide { border-left-color: #7cf2c0; } body.design2.theme-verre .carte.trier { border-left-color: #c7b8ff; }
-  body.design2.theme-verre .carte:not(.ok):not(.valide):not(.trier) { border-left-color: #ffd166; }
+  body.design2.theme-verre .carte { border-left: 4px solid #b9d0ea; } body.design2.theme-verre .carte.ok, body.design2.theme-verre .carte.valide { border-left-color: #8fd3b0; } body.design2.theme-verre .carte.trier { border-left-color: #b9d0ea; }
+  body.design2.theme-verre .carte:not(.ok):not(.valide):not(.trier) { border-left-color: #ffb066; }
   body.design2.theme-verre .commandes label, body.design2.theme-verre .commandes small, body.design2.theme-verre .fichier { color: #ffffffcc; }
   body.design2.theme-verre .commandes input, body.design2.theme-verre .corriger input, body.design2.theme-verre .corriger select, body.design2.theme-verre .revue-pdf select { background: #ffffff1f; color: #fff; border-color: #ffffff59; }
   body.design2.theme-verre .depot { border-color: #ffffff66; } body.design2.theme-verre .depot.survol { background: #ffffff26; border-color: #fff; }
@@ -287,18 +282,18 @@
   body.design2.theme-verre .filtres { background: #ffffff14; backdrop-filter: blur(18px); border: 1px solid #ffffff2e; }
   body.design2.theme-verre .filtres button { background: none; border-color: transparent; }
   body.design2.theme-verre .filtres button[aria-pressed="true"] { background: #ffffff3d; }
-  body.design2.theme-verre button.examiner, body.design2.theme-verre button.revue-fermer { background: linear-gradient(135deg, #7c5cff, #ff5ca8); color: #fff; border-color: transparent; }
-  body.design2.theme-verre button.agrandir { background: #ffffff29; color: #fff; border-color: #ffffff59; } body.design2.theme-verre button.agrandir[aria-pressed="true"] { background: #fff; color: #0b0a1f; }
+  body.design2.theme-verre button.examiner, body.design2.theme-verre button.revue-fermer { background: #ef7d3c; color: #1a1006; border-color: transparent; font-weight: 700; }
+  body.design2.theme-verre button.agrandir { background: #ffffff29; color: #fff; border-color: #ffffff59; } body.design2.theme-verre button.agrandir[aria-pressed="true"] { background: #fff; color: #0e1424; }
   body.design2.theme-verre .pastille { background: #ffffff29; border: 1px solid #ffffff4d; }
-  body.design2.theme-verre .carte .montant { color: #fff; text-shadow: 0 0 28px #a9ccff88; }
-  body.design2.theme-verre .pourquoi { background: #0b0a1f8c; color: #fff; border: 1px solid #ffffff26; }
-  body.design2.theme-verre .reperes dt { color: #ffffffb3; } body.design2.theme-verre .reperes h3, body.design2.theme-verre .pourquoi strong { color: #ffd166; }
-  body.design2.theme-verre .tableau table { background: none; color: #fff; } body.design2.theme-verre th, body.design2.theme-verre td { border-color: #ffffff2e; } body.design2.theme-verre .tableau thead th:first-child, body.design2.theme-verre .tableau tbody tr { background: #19153e; }
-  body.design2.theme-verre .tableau tbody tr:hover { background: #2a2466; }
-  body.design2.theme-verre #avance, body.design2.theme-verre #avance::-webkit-progress-bar { background: #ffffff26; } body.design2.theme-verre #avance::-webkit-progress-value { background: linear-gradient(90deg, #7c5cff, #ff5ca8); }
-  body.design2.theme-verre .design2 .bilan progress, body.design2.theme-verre .bilan progress { accent-color: #ff9ec7; }
-  body.design2.theme-verre #toast { background: #0b0a1fcc; color: #fff; border-color: #ffffff4d; backdrop-filter: blur(20px); }
-  body.design2.theme-verre dialog#revue { background: #0b0a1fd9; backdrop-filter: blur(30px); }
+  body.design2.theme-verre .carte .montant { color: #fff;  }
+  body.design2.theme-verre .pourquoi { background: #0e14248c; color: #fff; border: 1px solid #ffffff26; }
+  body.design2.theme-verre .reperes dt { color: #ffffffb3; } body.design2.theme-verre .reperes h3, body.design2.theme-verre .pourquoi strong { color: #ffb066; }
+  body.design2.theme-verre .tableau table { background: none; color: #fff; } body.design2.theme-verre th, body.design2.theme-verre td { border-color: #ffffff2e; } body.design2.theme-verre .tableau thead th:first-child, body.design2.theme-verre .tableau tbody tr { background: #17223a; }
+  body.design2.theme-verre .tableau tbody tr:hover { background: #223153; }
+  body.design2.theme-verre #avance, body.design2.theme-verre #avance::-webkit-progress-bar { background: #ffffff26; } body.design2.theme-verre #avance::-webkit-progress-value { background: #ef7d3c; }
+  body.design2.theme-verre .design2 .bilan progress, body.design2.theme-verre .bilan progress { accent-color: #ef7d3c; }
+  body.design2.theme-verre #toast { background: #0e1424cc; color: #fff; border-color: #ffffff4d; backdrop-filter: blur(20px); }
+  body.design2.theme-verre dialog#revue { background: #0e1424d9; backdrop-filter: blur(30px); }
   body.design2.theme-verre .revue-pdf .zone p { color: #ffffffb3; }
   body.design2.theme-verre .corriger button.secondaire { background: #ffffff29; color: #fff; border-color: #ffffff59; }
   body.design2.theme-verre .ia { color: #fff; }
@@ -367,12 +362,56 @@
     .barre .filtres { flex: 1 0 100%; margin-inline: 0; }
     .commandes { display: grid; grid-template-columns: 1fr; gap: 8px; }
   }
+  /* Palette unique : nuit alpine, glace, orange de l'hôtel, vert sapin pour « ok » */
+  body.design2.theme-verre .carte[data-type] h3::before { background: #b9d0ea33; color: #dbe7f5; border: 1px solid #b9d0ea55; }
+  body.design2.theme-verre .pastille { color: #dbe7f5; }
+  body.design2.theme-verre .carte[data-statut="ok"] .pastille, body.design2.theme-verre .carte[data-statut="validé"] .pastille { background: #8fd3b02e; border-color: #8fd3b080; color: #c9f0dc; }
+  body.design2.theme-verre .carte[data-statut="à vérifier"] .pastille { background: #ef7d3c33; border-color: #ef7d3c99; color: #ffd9b8; }
+  body.design2.theme-verre .carte[data-statut="à vérifier"] { box-shadow: inset 0 1px 0 #ffffff66, 0 0 0 1px #ef7d3c66, 0 24px 60px #0000004d; }
+  body.design2.theme-verre .filtres button[aria-pressed="true"] { background: #ef7d3c26; border-color: #ef7d3c80; color: #fff; }
+
+  /* Barre de commandes alignée : trois éléments de même hauteur sur une ligne, une note dessous */
+  .lecteur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .etapes, #recap { display: none !important; }
+  @media (min-width: 900px) {
+    .commandes { grid-template-columns: minmax(220px, 1fr) minmax(300px, 1.4fr) auto; align-items: center; gap: 8px 12px; padding: 14px 16px; }
+    .commandes label, .commandes #traiter { height: 48px; box-sizing: border-box; margin: 0; }
+    .commandes .champ { display: block; position: relative; }
+    .commandes .champ input { height: 48px; margin: 0; padding: 0 18px; box-sizing: border-box; }
+    .commandes .depot { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 14px; font-size: 13px; text-transform: none; color: #ffffffcc; }
+    .commandes .depot input { width: auto; min-height: 0; height: 34px; margin: 0; padding: 4px 10px; border-radius: 99px; font-size: 13px; }
+    .commandes #traiter { padding: 0 30px; }
+    .commandes small { grid-column: 1 / -1; text-align: left; padding-left: 6px; color: #ffffffa6; }
+  }
+  @media (min-width: 900px) and (max-width: 1099px) { .commandes { grid-template-columns: 1fr 1fr; } .commandes #traiter { grid-column: 1 / -1; } }
+  @media (max-width: 899px) { .commandes .depot { display: flex; flex-direction: column; gap: 6px; align-items: stretch; text-align: center; text-transform: none; } .commandes small { text-align: left; } }
+  .commandes input::placeholder { color: #ffffff99; opacity: 1; }
+
+  .barre-tableau { margin-top: 28px; }
+  .barre-tableau h2 { margin: 0 auto 0 0; }
+  button.export { width: auto; padding: 0 22px; background: #8fd3b02e; color: #c9f0dc; border: 1px solid #8fd3b080; font-weight: 600; }
+  button.export:hover:not(:disabled) { background: #8fd3b04d; }
+  .champ { position: relative; }
+  .commandes .champ input#cle { padding-right: 110px; }
+  .commandes .champ .memo { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 6px; height: auto; margin: 0; font-size: 12px; text-transform: none; letter-spacing: 0; color: #ffffffb3; cursor: pointer; }
+  .commandes .champ .memo input { display: inline-block; width: 16px; height: 16px; min-height: 0; margin: 0; padding: 0; accent-color: #ef7d3c; }
+  /* Courrier au fournisseur */
+  button.courrier { background: none; color: #ffd9b8; border: 1px solid #ef7d3c99; margin-top: 8px; font-weight: 600; }
+  button.courrier:hover { background: #ef7d3c26; }
+  button.courrier.petit { min-height: 32px; padding: 0 12px; margin-top: 6px; font-size: 12px; width: auto; }
+  dialog#courrier { width: min(640px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: clamp(16px, 3vw, 24px); border: 1px solid #ffffff3d; border-radius: 28px; background: #121b2cf2; color: #fff; box-shadow: 0 30px 80px #000a; }
+  dialog#courrier::backdrop { background: #060a14b3; backdrop-filter: blur(6px); }
+  dialog#courrier h2 { margin: 0 0 6px; font-size: 1.4rem; }
+  .courrier-note { margin: 0 0 12px; color: #ffffffb3; font-size: 13px; line-height: 1.4; }
+  dialog#courrier label { display: block; margin-bottom: 10px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #ffffffb3; }
+  dialog#courrier input, dialog#courrier textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 10px 14px; font: inherit; font-size: 15px; text-transform: none; letter-spacing: 0; color: #fff; background: #ffffff1a; border: 1px solid #ffffff59; border-radius: 16px; }
+  dialog#courrier textarea { resize: vertical; line-height: 1.45; }
+  .courrier-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .courrier-actions button { width: auto; flex: 1 1 140px; }
+  .courrier-actions button:first-child { background: #ef7d3c; color: #1a1006; border-color: transparent; font-weight: 700; flex-grow: 2; }
 </style>
 </head>
 <body class="design2 theme-verre">
-<nav class="choix-design" aria-label="Navigation">
-  <a class="lien-app2" href="https://rebeccamanoli-cyber.github.io/pipeline-hotel/" target="_blank" rel="noopener">Application 2</a>
-</nav>
 <header class="entete">
   <!-- Paysage d'hiver et hôtel : dessin de Rebecca (paysage.svg), neige animée en canevas -->
   <img class="paysage" src="paysage.svg" alt="">
@@ -395,10 +434,10 @@
     <li id="etape-pdf">PDF</li>
     <li id="etape-go">Traiter</li>
   </ol>
-  <label>Clé OpenAI (elle n'est pas enregistrée)<input id="cle" type="password" autocomplete="off"></label>
-  <label class="depot" id="depot">Les PDF de l'exercice, ou glissez-les ici<input id="fichiers" type="file" accept="application/pdf" multiple></label>
+  <div class="champ"><label class="lecteur" for="cle">Clé OpenAI</label><input id="cle" type="password" autocomplete="off" placeholder="Clé OpenAI (facultative)"><label class="memo" title="Garde la clé dans ce navigateur seulement. À éviter sur un poste partagé."><input type="checkbox" id="memo"> mémoriser</label></div>
+  <label class="depot" id="depot"><span>Glissez les PDF ici ou</span><input id="fichiers" type="file" accept="application/pdf" multiple></label>
   <button id="traiter" disabled>Traiter les documents</button>
-  <small>Avec une clé : jusqu'à deux appels payants par document. Sans clé : seul le QR est lu.</small>
+  
 </aside>
 
 <section>
@@ -424,9 +463,9 @@
 <div id="cartes"></div>
 <div id="attente" aria-hidden="true"></div>
 
-<h2 style="margin-top:36px">Tableau final</h2>
+<div class="barre barre-tableau"><h2>Tableau final</h2><button type="button" id="export" class="export" disabled>Exporter en Excel</button></div>
 <div class="tableau"><table>
-  <thead><tr><th>Document</th><th>Type</th><th>Fournisseur</th><th>Date</th><th>Numéro</th><th>HT</th><th>TVA</th><th>TTC</th><th>Validité</th><th>Lignes (désignation, quantité, prix)</th><th>Statut</th><th>Motifs</th></tr></thead>
+  <thead><tr><th>Document</th><th>Type</th><th>Fournisseur</th><th>Date</th><th>Numéro</th><th>HT</th><th>TVA</th><th>TTC</th><th>Validité</th><th>Lignes</th><th>Statut</th><th>Motifs</th></tr></thead>
   <tbody id="final"></tbody>
 </table></div>
 
@@ -439,8 +478,10 @@
 </section>
 </main>
 <dialog id="revue" aria-labelledby="revue-titre"></dialog>
+<dialog id="courrier" aria-labelledby="courrier-titre"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="qr.js"></script>
@@ -526,6 +567,20 @@ function majEtapes(fini) {
   if (fini !== undefined) $("etape-go").classList.toggle("fait", fini);
 }
 $("cle").addEventListener("input", () => majEtapes());
+// Clé mémorisée seulement si la case est cochée : localStorage de ce navigateur, jamais dans le code ni sur un serveur
+try {
+  const gardee = localStorage.getItem("cle-openai");
+  if (gardee) { $("cle").value = gardee; $("memo").checked = true; majEtapes(); }
+} catch { /* stockage indisponible : la clé reste à saisir */ }
+const memoriserCle = () => {
+  try {
+    if ($("memo").checked && $("cle").value.trim()) localStorage.setItem("cle-openai", $("cle").value.trim());
+    else localStorage.removeItem("cle-openai");
+  } catch { /* ignoré */ }
+};
+$("memo").addEventListener("change", memoriserCle);
+$("cle").addEventListener("input", memoriserCle);
+
 // Glisser-déposer : les fichiers qui ne sont pas des PDF sont ignorés
 const depot = $("depot");
 for (const ev of ["dragenter", "dragover"]) depot.addEventListener(ev, (e) => { e.preventDefault(); if (!$("fichiers").disabled) depot.classList.add("survol"); });
@@ -765,6 +820,7 @@ function ouvrirRevue(nom, choix) {
     for (const [l, v] of lignes) rep.append(element("dt", l), element("dd", montantSuisse(v)));
     champs.append(rep);
   }
+  if (aCorriger(fiche, statut)) champs.append(boutonCourrier(nom, "courrier"));
   const form = formulaire(nom, fiche, resultat, file);
   form.open = true;
   form.classList.add("grand");
@@ -931,6 +987,88 @@ function formulaire(nom, fiche, resultat, file) {
   return bloc;
 }
 
+
+// Courrier au fournisseur : un brouillon écrit par le programme (sans IA, sans coût), que Sylvain relit, modifie et envoie lui-même
+// Export Excel : le tableau final tel qu'il est affiché, les montants en vrais nombres (SheetJS, écriture seule)
+function exporterExcel() {
+  if (typeof XLSX === "undefined") return annoncer("Bibliothèque Excel non chargée : vérifie la connexion");
+  const table = document.querySelector(".tableau table");
+  const entetes = [...table.tHead.rows[0].cells].map((c) => c.textContent);
+  const nombres = new Set([5, 6, 7]); // HT, TVA, TTC
+  const lignes = [...$("final").rows].filter((tr) => !tr.hidden).map((tr) => [...tr.cells].map((c, i) => {
+    const texte = c.firstChild ? c.firstChild.textContent.trim().replace(/^—$/, "") : "";
+    if (nombres.has(i) && texte) { const n = Number(texte.replace(/'/g, "")); return Number.isNaN(n) ? texte : n; }
+    return i === 11 ? texte : c.textContent.trim().replace(/^—$/, "");
+  }));
+  const feuille = XLSX.utils.aoa_to_sheet([entetes, ...lignes]);
+  feuille["!cols"] = entetes.map((_, i) => ({ wch: [30, 9, 30, 12, 14, 12, 10, 12, 12, 50, 12, 60][i] || 14 }));
+  feuille["!freeze"] = { xSplit: 0, ySplit: 1 };
+  for (let r = 1; r <= lignes.length; r++) for (const c of [5, 6, 7]) { const cell = feuille[XLSX.utils.encode_cell({ r, c })]; if (cell && cell.t === "n") cell.z = "#,##0.00"; }
+  const classeur = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(classeur, feuille, "Tableau final");
+  XLSX.writeFile(classeur, `pipeline-documents-${jourCourant()}.xlsx`);
+  annoncer(`${lignes.length} ligne(s) exportée(s) vers Excel`);
+}
+$("export").addEventListener("click", exporterExcel);
+new MutationObserver(() => { $("export").disabled = $("final").rows.length === 0; }).observe($("final"), { childList: true });
+
+const SIGNATURE = "Hôtel Les Mélèzes SA, Champéry";
+function motifPourFournisseur(m) {
+  const ecart = m.match(/^Les montants ne concordent pas : code QR (\d+(?:\.\d+)?), facture (\d+(?:\.\d+)?), écart (\d+(?:\.\d+)?)/);
+  if (ecart) return `le montant du code QR de paiement (${montantSuisse(Number(ecart[1]))}) diffère du total de la facture (${montantSuisse(Number(ecart[2]))}), soit un écart de ${montantSuisse(Number(ecart[3]))}`;
+  if (/ne contient pas de montant/i.test(m)) return "le code QR de paiement ne contient pas de montant";
+  if (m === "pas de QR-facture") return "la facture ne comporte pas de QR-facture";
+  if (m === "HT + TVA différent du TTC") return "le montant HT additionné à la TVA ne correspond pas au montant TTC";
+  const net = m.replace(/\s*[:,.]?\s*(ne pas payer|le reporter)[\s\S]*$/i, "").trim();
+  return net.charAt(0).toLowerCase() + net.slice(1);
+}
+function brouillonFournisseur(fiche, resultat) {
+  const d = fiche.donnees || {};
+  const total = d.montant_ttc != null ? `${d.devise ?? "CHF"} ${montantSuisse(d.montant_ttc)}` : null;
+  const refs = [d.numero ? `n° ${d.numero}` : null, d.date ? `du ${dateSuisse(d.date)}` : null, total ? `d'un montant de ${total}` : null].filter(Boolean).join(" ");
+  const points = resultat.motifs.map((m) => "- " + motifPourFournisseur(m)).join("\n");
+  return {
+    objet: `Facture${d.numero ? " " + d.numero : ""} : demande de correction`,
+    texte: `Bonjour,\n\nNous avons bien reçu votre facture ${refs}.\n\nÀ la vérification, nous avons relevé ${resultat.motifs.length > 1 ? "les points suivants" : "le point suivant"} :\n${points}\n\nPourriez-vous nous renvoyer une facture corrigée ? Nous la traiterons dès réception.\n\nMerci d'avance et meilleures salutations,\n${SIGNATURE}`,
+  };
+}
+function ecrireAuFournisseur(nom) {
+  const doc = documents.get(nom);
+  if (!doc) return;
+  const { fiche, resultat } = doc, { objet, texte } = brouillonFournisseur(fiche, resultat);
+  const dlg = $("courrier");
+  const titre = element("h2", "Courrier au fournisseur");
+  titre.id = "courrier-titre";
+  const note = element("p", `Brouillon pour ${fiche.donnees?.fournisseur ?? nom}, écrit d'après les points à vérifier. Rien n'est envoyé d'ici : tu relis, tu modifies, puis tu choisis.`, "courrier-note");
+  const champ = (libelle, controle) => { const l = element("label", libelle); l.append(controle); return l; };
+  const a = element("input"); a.type = "email"; a.placeholder = "adresse du fournisseur"; a.autocomplete = "off";
+  const o = element("input"); o.value = objet;
+  const t = element("textarea"); t.value = texte; t.rows = 14;
+  const ouvrir = element("button", "Ouvrir dans ma messagerie"); ouvrir.type = "button";
+  const copier = element("button", "Copier le texte", "secondaire"); copier.type = "button";
+  const fermer = element("button", "Fermer", "secondaire"); fermer.type = "button";
+  ouvrir.addEventListener("click", () => {
+    location.href = `mailto:${encodeURIComponent(a.value.trim())}?subject=${encodeURIComponent(o.value)}&body=${encodeURIComponent(t.value)}`;
+    annoncer("Brouillon ouvert dans ta messagerie : à toi de l'envoyer");
+  });
+  copier.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(`${o.value}\n\n${t.value}`); annoncer("Texte copié"); } catch { t.select(); annoncer("Copie refusée : le texte est sélectionné"); }
+  });
+  fermer.addEventListener("click", () => dlg.close());
+  const actions = element("div", undefined, "courrier-actions");
+  actions.append(ouvrir, copier, fermer);
+  dlg.replaceChildren(titre, note, champ("À", a), champ("Objet", o), champ("Message", t), actions);
+  dlg.showModal();
+  a.focus();
+}
+function boutonCourrier(nom, classe) {
+  const b = element("button", "Écrire au fournisseur", classe);
+  b.type = "button";
+  b.addEventListener("click", () => ecrireAuFournisseur(nom));
+  return b;
+}
+const aCorriger = (fiche, statut) => fiche.type === "facture" && statut === "à vérifier";
+
 function afficher(nom, fiche, resultat, file) {
   const d = fiche.donnees;
   const type = fiche.type === "a_trier" ? "à trier à la main" : fiche.type ?? "non trié";
@@ -964,11 +1102,14 @@ function afficher(nom, fiche, resultat, file) {
     const examiner = element("button", "Examiner en grand", "examiner");
     examiner.type = "button";
     examiner.addEventListener("click", () => ouvrirRevue(nom));
-    carte.append(examiner, formulaire(nom, fiche, resultat, file));
+    carte.append(examiner);
+    if (aCorriger(fiche, statut)) carte.append(boutonCourrier(nom, "courrier"));
+    carte.append(formulaire(nom, fiche, resultat, file));
   }
   carte.append(detail);
   if (file) carte.append(apercuPDF(file));
   ajouterAuTableau(nom, type, d, fiche.validation ? { statut, motifs: resultat.motifs.map((m) => "accepté : " + m) } : resultat, rangement);
+  if (aCorriger(fiche, statut)) $("final").lastChild.cells[11].append(element("br"), boutonCourrier(nom, "courrier petit"));
   $("cartes").appendChild(carte);
   if (nombre) compter(nombre, total, (v) => `${d.devise ?? ""} ${montantSuisse(v)}`.trim());
   ranger($("cartes"));
