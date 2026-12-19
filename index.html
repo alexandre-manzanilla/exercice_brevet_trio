@@ -264,11 +264,9 @@
   button.fait { background: #12b76a !important; color: #fff !important; border-color: #12b76a !important; }
   .choix-design { flex-wrap: wrap; align-items: center; }
   .lien-app2 { white-space: nowrap; flex: none; }
-  #shader { display: none; position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
 
-  /* Thème Verre : verre liquide 2.0, fond shader, états de l'IA */
-  body.design2.theme-verre { --fond: #0b0a1f; --encre: #fff; --vert-fonce: #ffffff29; --menthe: #ffffff1c; --bleu: #a9ccff; --bleu-clair: #c7b8ff; --alerte: #ffd166; background: #0b0a1f; color: #fff; }
-  body.design2.theme-verre #shader { display: block; }
+  /* Thème Verre : verre liquide 2.0 sur fond uni, états de l'IA */
+  body.design2.theme-verre { --fond: #0b0a1f; --encre: #fff; --vert-fonce: #ffffff29; --menthe: #ffffff1c; --bleu: #a9ccff; --bleu-clair: #c7b8ff; --alerte: #ffd166; background: #0e1424 linear-gradient(180deg, #172036 0%, #0e1424 60%) fixed; color: #fff; }
   body.design2.theme-verre .choix-design { background: #ffffff12; backdrop-filter: blur(18px); color: #fff; }
   body.design2.theme-verre header { background: none; color: #fff; text-align: left; padding: 28px 8px 10px; }
   body.design2.theme-verre header h1 { font-size: clamp(2.6rem, 8vw, 6rem); font-weight: 700; letter-spacing: -.04em; line-height: .95; background: linear-gradient(95deg, #fff 20%, #c7b8ff 55%, #ff9ec7); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -306,7 +304,7 @@
   body.design2.theme-verre .ia { color: #fff; }
 
   /* En-tête : le paysage et l'hôtel de Rebecca, le bilan en verre par-dessus */
-  body.design2.theme-verre header.entete { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-height: clamp(320px, 30vw, 440px);
+  body.design2.theme-verre header.entete { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-height: clamp(300px, 25vw, 380px);
     margin: 0 0 18px; padding: clamp(20px, 3vw, 34px); border-radius: clamp(24px, 4vw, 36px); text-align: left; color: #1d1b26; background: #c9d3e2; box-shadow: 0 24px 60px #00000066, inset 0 0 0 1px #ffffff40; }
   .entete .paysage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
   #neige { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -314,7 +312,7 @@
   .entete-texte { position: relative; z-index: 2; max-width: 460px; }
   .entete .accroche { display: inline-block; margin: 0 0 12px; padding: 6px 14px; border-radius: 99px; background: linear-gradient(135deg, #ffb066, #ef7d3c); color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .02em; text-transform: none; box-shadow: 0 8px 20px #ef7d3c55; }
   body.design2.theme-verre .entete h1 { margin: 0; font-size: clamp(2.2rem, 1.2rem + 3.6vw, 4.2rem); font-weight: 800; letter-spacing: -.04em; line-height: .98; text-transform: none; background: none; color: #1d1b26; -webkit-text-fill-color: #1d1b26; }
-  .entete .sous-titre { margin: 12px 0 0; color: #4d4a57; font-size: 15px; text-transform: none; letter-spacing: 0; }
+  .entete .sous-titre { display: inline-block; margin: 12px 0 0; padding: 4px 12px; border-radius: 99px; background: #ffffffb3; color: #3a3744; font-size: 14px; text-transform: none; letter-spacing: 0; }
   body.design2.theme-verre .entete .bilan { position: relative; z-index: 2; align-self: flex-start; margin: 0; width: min(100%, 420px); padding: 12px 14px; border-radius: 24px; background: #ffffff8c; border: 1px solid #ffffffcc; backdrop-filter: blur(14px) saturate(1.5); -webkit-backdrop-filter: blur(14px) saturate(1.5); box-shadow: 0 10px 28px #0000001f; color: #1d1b26; }
   body.design2.theme-verre .entete .bilan p { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #4d4a57; margin: 0; }
   body.design2.theme-verre .entete .bilan strong { font-size: clamp(1.3rem, 1rem + 1.2vw, 1.9rem); color: #1d1b26; letter-spacing: -.02em; }
@@ -322,10 +320,56 @@
   body.design2.theme-verre .entete .bilan progress { margin: 8px 0 4px; accent-color: #ef7d3c; }
   @media (min-width: 900px) { body.design2.theme-verre .entete .bilan { position: absolute; right: clamp(16px, 2.4vw, 28px); top: clamp(16px, 2.4vw, 28px); } }
   @media (max-width: 640px) { body.design2.theme-verre header.entete { min-height: 540px; justify-content: flex-start; gap: 14px; } .entete .paysage { object-position: 84% 100%; } body.design2.theme-verre .entete .bilan strong { font-size: 1.1rem; } body.design2.theme-verre .entete .bilan div { gap: 10px; } .entete::before { background: linear-gradient(180deg, #f6f4f1e6 0%, #f6f4f199 55%, #f6f4f100 100%); } }
+
+  /* Mise en page resserrée : tout dans un cadre centré, un minimum de lignes */
+  main { max-width: 1480px; margin-inline: auto; gap: 14px; }
+  .barre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+  .barre h2 { margin: 0 auto 0 0; font-size: clamp(1.3rem, 1rem + 1.2vw, 1.7rem); }
+  .barre .filtres { margin: 0; }
+  .barre .filtres::before { display: none; }
+  .barre .filtres button { min-height: 36px; padding: 0 12px; font-size: 14px; }
+  #avance { width: 100%; margin: -4px 0 10px; }
+  #cartes:empty::after { padding: 28px 24px; }
+  @media (min-width: 900px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+    aside { position: static; }
+    .commandes { display: grid; grid-template-columns: auto minmax(160px, 1fr) minmax(200px, 1.3fr) auto; align-items: end; gap: 6px 14px; padding: 12px 16px; }
+    .commandes .etapes { grid-row: 1; align-self: center; margin: 0; }
+    .commandes .etapes li { white-space: nowrap; padding: 8px 12px; border-radius: 99px; }
+    .commandes label { margin: 0; }
+    .commandes small { grid-column: 1 / -1; margin: 0; text-align: center; font-size: 12px; }
+    .commandes #traiter { margin: 0; padding: 0 26px; white-space: nowrap; }
+    .commandes .depot { padding: 6px 12px; }
+    .commandes input { min-height: 40px; padding: 6px 12px; }
+  }
+  @media (min-width: 900px) and (max-width: 1099px) {
+    .commandes { grid-template-columns: minmax(140px, 1fr) minmax(180px, 1.2fr) auto; }
+    .commandes .etapes { grid-column: 1 / -1; justify-content: center; }
+  }
+  #cartes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 12px; align-items: start; }
+  #attente { grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 12px; }
+  .carte { padding: 14px 16px; }
+  .carte h3 { margin: 8px 0 2px; }
+  .carte .montant { margin: 6px 0 0; }
+  .carte .pourquoi { margin-top: 10px; padding: 10px 14px; }
+  .carte .haut { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .carte summary { padding: 6px 0; margin-top: 4px; }
+  .corriger form { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 12px; }
+  .corriger form > div { display: contents; }
+  .corriger form label { margin: 0; min-width: 0; }
+  .corriger form > label:first-child { grid-column: 1 / -1; }
+  .corriger form button { margin: 4px 0 0; padding: 10px 8px; }
+  .corriger.grand form { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 420px) { .corriger form { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    .barre { gap: 6px; }
+    .barre h2 { flex: 1 0 100%; }
+    .barre .filtres { flex: 1 0 100%; margin-inline: 0; }
+    .commandes { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  }
 </style>
 </head>
 <body class="design2 theme-verre">
-<canvas id="shader" aria-hidden="true"></canvas>
 <nav class="choix-design" aria-label="Navigation">
   <a class="lien-app2" href="https://rebeccamanoli-cyber.github.io/pipeline-hotel/" target="_blank" rel="noopener">Application 2</a>
 </nav>
@@ -359,8 +403,8 @@
 
 <section>
 
+<div class="barre">
 <h2 id="avancement" aria-live="polite">Résultats</h2>
-<progress id="avance" max="1" value="0" hidden aria-label="Avancement du traitement"></progress>
 <div class="filtres" data-etiquette="Statut" role="group" aria-label="Filtrer par statut">
   <button type="button" data-filtre="" aria-pressed="true">Tous<span></span></button>
   <button type="button" data-filtre="à vérifier" aria-pressed="false">À vérifier<span></span></button>
@@ -374,6 +418,8 @@
   <button type="button" data-type="autre" aria-pressed="false">Autres<span></span></button>
   <button type="button" data-type="a_trier" aria-pressed="false">À trier<span></span></button>
 </div>
+</div>
+<progress id="avance" max="1" value="0" hidden aria-label="Avancement du traitement"></progress>
 <div id="recap" hidden></div>
 <div id="cartes"></div>
 <div id="attente" aria-hidden="true"></div>
@@ -583,57 +629,6 @@ for (const bouton of document.querySelectorAll("button[data-type]")) bouton.addE
   filtrer();
 });
 
-// Fond « shader » : un fragment shader WebGL, en basse résolution, figé si le mouvement est réduit
-let shader;
-function creerShader() {
-  const c = $("shader"), gl = c.getContext("webgl", { antialias: false, alpha: false });
-  if (!gl) return null;
-  const compiler = (type, source) => { const o = gl.createShader(type); gl.shaderSource(o, source); gl.compileShader(o); return o; };
-  const prog = gl.createProgram();
-  gl.attachShader(prog, compiler(gl.VERTEX_SHADER, "attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }"));
-  gl.attachShader(prog, compiler(gl.FRAGMENT_SHADER, `precision mediump float; uniform vec2 r; uniform float t;
-    void main(){
-      vec2 p = (gl_FragCoord.xy / r - .5) * vec2(r.x / r.y, 1.);
-      vec3 col = vec3(.04, .035, .13);
-      for (int i = 0; i < 5; i++) {
-        float f = float(i);
-        vec2 c = vec2(sin(t * .13 + f * 1.9) * .7, cos(t * .11 + f * 2.4) * .42);
-        float d = length(p - c);
-        vec3 k = .55 + .45 * cos(6.2831 * (f * .21 + vec3(0., .33, .67)) + t * .07);
-        col += k * .075 / (d * d * 5. + .12);
-      }
-      col += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) * .025;
-      gl_FragColor = vec4(col, 1.);
-    }`));
-  gl.linkProgram(prog);
-  gl.useProgram(prog);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const pos = gl.getAttribLocation(prog, "p");
-  gl.enableVertexAttribArray(pos);
-  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
-  const rUni = gl.getUniformLocation(prog, "r"), tUni = gl.getUniformLocation(prog, "t");
-  let actif = false;
-  const dessiner = (ms) => {
-    c.width = Math.max(1, Math.round(innerWidth / 3));
-    c.height = Math.max(1, Math.round(innerHeight / 3));
-    gl.viewport(0, 0, c.width, c.height);
-    gl.uniform2f(rUni, c.width, c.height);
-    gl.uniform1f(tUni, ms / 1000);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  };
-  const boucle = (ms) => { if (!actif) return; dessiner(ms); requestAnimationFrame(boucle); };
-  addEventListener("resize", () => { if (actif && !MOUVEMENT) dessiner(4000); });
-  return {
-    demarrer() { if (actif) return; actif = true; if (MOUVEMENT) requestAnimationFrame(boucle); else dessiner(4000); },
-    arreter() { actif = false; },
-  };
-}
-function majShader() {
-  if (shader === undefined) shader = creerShader();
-  shader?.demarrer();
-}
-majShader();
 
 // Neige : petits flocons en canevas, coupés si le mouvement est réduit (idée de Rebecca)
 (function () {
