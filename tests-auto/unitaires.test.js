@@ -8,7 +8,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const { analyserQR, extraireTotal, controlerMontants } = require("../qr.js");
-const { controlerFiche } = require("../controle.js");
+const { controlerFiche, trouverDoublon } = require("../controle.js");
 const { versReference, dateISO } = require("../adaptateur.js");
 const { normaliser, comparer, testStabilite } = require("../tests.js");
 
@@ -180,4 +180,34 @@ test("Sécurité : aucune clé OpenAI écrite dans le code du dépôt", () => {
   for (const f of fs.readdirSync(racine).filter((f) => /\.(js|html|md)$/.test(f))) {
     assert.doesNotMatch(fs.readFileSync(path.join(racine, f), "utf8"), /sk-(proj-)?[A-Za-z0-9_-]{20,}/, f);
   }
+});
+
+test("Doublons : la même facture reçue deux fois est repérée (même fournisseur, même numéro)", () => {
+  const a = { type: "facture", donnees: { fournisseur: "Menuiserie Berthoud & Fils SA", numero: "MB-1207", date: "2026-12-07", montant_ttc: 2954.35 } };
+  const b = { type: "facture", donnees: { fournisseur: "MENUISERIE BERTHOUD & FILS SA", numero: "mb 1207", date: "2026-12-08", montant_ttc: 2954.35 } };
+  assert.match(trouverDoublon(b, [{ nom: "05-facture.pdf", fiche: a }]), /doublon probable de 05-facture\.pdf \(même fournisseur et même numéro\)/);
+});
+
+test("Doublons : une facture et une offre du même fournisseur ne sont pas des doublons", () => {
+  const f = { type: "facture", donnees: { fournisseur: "Pro-Cuisine SA", numero: "1", date: "2026-12-02", montant_ttc: 100 } };
+  const o = { type: "offre", donnees: { fournisseur: "Pro-Cuisine SA", date: "2026-12-02", total_ttc: 100 } };
+  assert.equal(trouverDoublon(o, [{ nom: "f.pdf", fiche: f }]), null);
+});
+
+test("Doublons : une offre identique (fournisseur, date, total) est repérée", () => {
+  const a = { type: "offre", donnees: { fournisseur: "Pro-Cuisine SA", date: "2026-12-02", total_ttc: 11274.85 } };
+  const b = { type: "offre", donnees: { fournisseur: "Pro-Cuisine SA", date: "2026-12-02", total_ttc: 11274.85 } };
+  assert.match(trouverDoublon(b, [{ nom: "06-offre.pdf", fiche: a }]), /offre\.pdf/);
+});
+
+test("Doublons : deux factures du même fournisseur avec des numéros différents restent distinctes", () => {
+  const a = { type: "facture", donnees: { fournisseur: "Laiterie SA", numero: "LV-1", montant_ttc: 10, date: "2026-12-01" } };
+  const b = { type: "facture", donnees: { fournisseur: "Laiterie SA", numero: "LV-2", montant_ttc: 10, date: "2026-12-01" } };
+  assert.equal(trouverDoublon(b, [{ nom: "a.pdf", fiche: a }]), null);
+});
+
+test("Doublons : un document ne se compare pas à lui-même, ni sans données", () => {
+  const a = { type: "facture", donnees: { fournisseur: "X SA", numero: "1" } };
+  assert.equal(trouverDoublon(a, [{ nom: "a.pdf", fiche: a }]), null);
+  assert.equal(trouverDoublon({ type: "autre", donnees: null }, [{ nom: "a.pdf", fiche: a }]), null);
 });

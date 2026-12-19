@@ -42,5 +42,29 @@
     }
     return { statut: motifs.length ? "à vérifier" : "ok", motifs };
   }
+  // Doublons : le même document reçu deux fois (autre nom de fichier, même contenu métier).
+  // Facture : fournisseur + numéro, sinon fournisseur + date + TTC. Offre : fournisseur + date + total.
+  const norm = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  function cleDoublon({ type, donnees: d }) {
+    if (!d || !d.fournisseur || (type !== "facture" && type !== "offre")) return null;
+    const four = norm(d.fournisseur);
+    if (type === "facture") {
+      if (d.numero) return { cle: `facture|${four}|${norm(d.numero)}`, raison: "même fournisseur et même numéro" };
+      if (d.date && d.montant_ttc != null) return { cle: `facture|${four}|${d.date}|${d.montant_ttc}`, raison: "même fournisseur, même date et même montant" };
+      return null;
+    }
+    const total = d.total_ttc ?? d.total_ht;
+    if (d.date && total != null) return { cle: `offre|${four}|${d.date}|${total}`, raison: "même fournisseur, même date et même total" };
+    return null;
+  }
+  // autres : [{ nom, fiche }] les documents déjà traités. Renvoie un motif, ou null.
+  function trouverDoublon(fiche, autres) {
+    const k = cleDoublon(fiche);
+    if (!k) return null;
+    const trouve = autres.find((a) => a.fiche !== fiche && cleDoublon(a.fiche)?.cle === k.cle);
+    return trouve ? `doublon probable de ${trouve.nom} (${k.raison})` : null;
+  }
   racine.controlerFiche = controlerFiche;
+  racine.cleDoublon = cleDoublon;
+  racine.trouverDoublon = trouverDoublon;
 })(typeof window !== "undefined" ? window : module.exports);
