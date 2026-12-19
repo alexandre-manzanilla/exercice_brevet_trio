@@ -1,7 +1,28 @@
 // Relie ia.js au jeu de référence : mêmes noms de champs des deux côtés.
 (function (racine) {
-  function versReference(type, d) {
-    if (!d) return { type };
+  // Une date sûre au format AAAA-MM-JJ, quelle que soit la forme rendue par le modèle ; null si elle n'existe pas
+  function dateISO(v) {
+    if (typeof v !== "string") return null;
+    const t = v.trim();
+    let m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/), a, mo, j;
+    if (m) [a, mo, j] = [m[1], m[2], m[3]];
+    else if ((m = t.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/))) [a, mo, j] = [m[3], m[2], m[1]];
+    else return null;
+    const iso = `${a}-${mo.padStart(2, "0")}-${j.padStart(2, "0")}`;
+    const d = new Date(iso + "T00:00:00Z");
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === iso ? iso : null;
+  }
+  // Mêmes formes partout : dates AAAA-MM-JJ, devise en majuscules
+  function nettoyer(d) {
+    const propre = { ...d };
+    for (const champ of ["date", "valable_jusquau"]) if (champ in propre) propre[champ] = dateISO(propre[champ]);
+    if (typeof propre.devise === "string") propre.devise = propre.devise.trim().toUpperCase() || null;
+    return propre;
+  }
+
+  function versReference(type, brut) {
+    if (!brut) return { type };
+    const d = nettoyer(brut);
     if (type !== "offre") return { type, ...d };
     let validite = d.valable_jusquau;
     // Offre « valable 30 jours » : la date limite se calcule, sans demander au modèle de le faire
@@ -32,5 +53,5 @@
     return champs;
   };
 
-  Object.assign(racine, { versReference, lireAvecModele, lecteurModele });
+  Object.assign(racine, { versReference, dateISO, lireAvecModele, lecteurModele });
 })(typeof window !== "undefined" ? window : module.exports);

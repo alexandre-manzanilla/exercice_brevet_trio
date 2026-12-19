@@ -2,6 +2,8 @@
 (function (racine) {
   const TOLERANCE = 0.05; // arrondi suisse à 5 centimes
   const proche = (a, b) => Math.abs(a - b) <= TOLERANCE + 1e-9;
+  // Dans le navigateur, qr.js l'a déjà mis sur window ; dans Node (tests automatiques), on le charge
+  const controlerMontants = (...args) => (racine.controlerMontants || require("./qr.js").controlerMontants)(...args);
   const manquants = (d, champs) => champs.filter((c) => d[c] === null || d[c] === undefined || d[c] === "");
 
   // fiche : { type, raison, qr, total_texte, donnees } ; aujourdhui : "AAAA-MM-JJ"
@@ -23,7 +25,7 @@
       else {
         if (!qr.valide) motifs.push(...qr.erreurs);
         if (d?.devise && qr.monnaie !== d.devise) motifs.push("monnaie du QR différente de la facture");
-        const c = racine.controlerMontants(qr, total_texte ?? d?.montant_ttc ?? null);
+        const c = controlerMontants(qr, total_texte ?? d?.montant_ttc ?? null);
         if (c.statut === "à vérifier") motifs.push(c.motif);
       }
     } else if (type === "offre") {
