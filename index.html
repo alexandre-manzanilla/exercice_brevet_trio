@@ -433,6 +433,32 @@
   table.test td.ok::before, table.test td.ko::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: currentColor; }
   table.test tbody tr:last-child td { border-bottom: 0; }
   @media (max-width: 640px) { table.test { font-size: 12px; } }
+
+  /* ===== Cartes de même taille, sans trou, en mode « Aperçu » ou « Complet » ===== */
+  /* Les cartes se suivent sans espace vide : la grille remplit les trous (dense) et étire chaque rangée. */
+  #cartes { grid-auto-flow: row dense; align-items: stretch; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)) !important; }
+  #cartes .carte > * { flex-shrink: 0; }
+  #cartes .carte h3::before { width: 34px !important; height: 34px !important; margin-right: 10px !important; border-radius: 12px !important; }
+  /* Le nom du fournisseur tient sur une ligne ; le nom entier s'affiche au survol. */
+  #cartes .carte h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Aperçu : chaque carte a la même hauteur et ne montre que l'essentiel. */
+  #cartes:not(.complet) .carte:not(.deplie) { height: 290px; overflow: hidden; }
+  #cartes:not(.complet) .carte:not(.deplie) > :is(details, .courrier) { display: none; }
+  #cartes:not(.complet) .carte:not(.deplie) .pourquoi ul { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  #cartes:not(.complet) .carte:not(.deplie) .pourquoi li + li { display: none; }
+  #cartes:not(.complet) .carte:not(.deplie) button.examiner { margin-top: auto; min-height: 40px; padding: 8px 14px; font-size: 13px; }
+  /* Une carte agrandie prend toute la largeur ; les autres remplissent la place libre. */
+  #cartes .carte.deplie { grid-column: 1 / -1; }
+  .haut .droite { display: flex; align-items: center; gap: 6px; }
+  button.deplier { min-height: 30px; min-width: 30px; padding: 0 8px; font-size: 15px; line-height: 1; border-radius: 99px; }
+  /* La ligne du haut tient sur une ligne : le type se coupe s'il est trop long, le statut et le bouton restent entiers */
+  #cartes .carte .haut { flex-wrap: nowrap; white-space: nowrap; }
+  #cartes .carte .haut > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #cartes .carte .haut .droite { flex: none; }
+  #cartes.complet button.deplier { display: none; }
+  /* Les PDF gardés dans ce navigateur, et le bouton pour tout effacer */
+  .garde { margin: 6px 2px 0; font-size: 12px; color: #ffffffcc; }
+  button.effacer { min-height: 36px; padding: 6px 12px; font-size: 12px; margin-top: 8px; }
 </style>
 </head>
 <body class="design2 theme-verre">
@@ -461,7 +487,9 @@
   <div class="champ"><label class="lecteur" for="cle">Clé OpenAI</label><input id="cle" type="password" autocomplete="off" placeholder="Clé OpenAI (facultative)"><label class="memo" title="Garde la clé dans ce navigateur seulement. À éviter sur un poste partagé."><input type="checkbox" id="memo"> mémoriser</label></div>
   <label class="depot" id="depot"><span>Glissez les PDF ici ou</span><input id="fichiers" type="file" accept="application/pdf" multiple></label>
   <button id="traiter" disabled>Traiter les documents</button>
-  
+  <p class="garde" id="garde" hidden></p>
+  <button type="button" class="effacer secondaire" id="effacer" hidden>Tout effacer de ce navigateur</button>
+
 </aside>
 
 <section>
@@ -473,6 +501,10 @@
   <button type="button" data-filtre="à vérifier" aria-pressed="false">À vérifier<span></span></button>
   <button type="button" data-filtre="ok" aria-pressed="false">OK<span></span></button>
   <button type="button" data-filtre="validé" aria-pressed="false">Validés<span></span></button>
+</div>
+<div class="filtres" data-etiquette="Affichage" role="group" aria-label="Taille des cartes">
+  <button type="button" data-mode="apercu" aria-pressed="true">Aperçu</button>
+  <button type="button" data-mode="complet" aria-pressed="false">Complet</button>
 </div>
 <div class="filtres" data-etiquette="Type" role="group" aria-label="Filtrer par type">
   <button type="button" data-type="" aria-pressed="true">Tous les types<span></span></button>
@@ -630,6 +662,8 @@ $("fichiers").addEventListener("change", (e) => {
   $("lancer").disabled = $("traiter").disabled = files.size === 0;
   $("avance").hidden = true;
   majEtapes(false);
+  garderPDF([...files.values()]);
+  sauvegarder();
 });
 
 // Un document, dans l'ordre de l'énoncé. Chaque résultat est gardé même si l'étape suivante échoue.
@@ -679,6 +713,7 @@ const filtrer = () => {
   bilan(cartes);
   for (const c of cartes) c.hidden = !visible(c);
   for (const tr of $("final").children) tr.hidden = !visible(tr);
+  if (typeof ajusterTitres === "function") requestAnimationFrame(ajusterTitres);
   for (const b of document.querySelectorAll("button[data-type]"))
     poser(b.lastElementChild, cartes.filter((c) => !b.dataset.type || c.dataset.type === b.dataset.type).length);
   // Récapitulatif : chaque document à vérifier et ses raisons, au même endroit
@@ -1097,18 +1132,36 @@ function afficher(nom, fiche, resultat, file) {
   const d = fiche.donnees;
   const type = fiche.type === "a_trier" ? "à trier à la main" : fiche.type ?? "non trié";
   const statut = fiche.validation ? "validé" : resultat.statut;
-  const carte = element("article", undefined, "carte nouvelle " + (statut === "validé" ? "valide" : fiche.type === "a_trier" ? "trier" : statut === "ok" ? "ok" : ""));
-  setTimeout(() => carte.classList.remove("nouvelle"), 1500);
+  const carte = element("article", undefined, "carte " + (restauration ? "" : "nouvelle ") + (statut === "validé" ? "valide" : fiche.type === "a_trier" ? "trier" : statut === "ok" ? "ok" : ""));
+  if (!restauration) setTimeout(() => carte.classList.remove("nouvelle"), 1500);
   const rangement = fiche.type ?? "non_trie";
   Object.assign(carte.dataset, { statut, type: rangement, nom, motifs: resultat.motifs.join(" · ") });
   const haut = element("div", undefined, "haut");
   documents.set(nom, { fiche, resultat, file });
-  haut.append(element("span", type), pastilleStatut(statut));
+  // À droite : le statut, et en aperçu un bouton pour voir la carte en entier
+  const droite = element("span", undefined, "droite");
+  const deplier = element("button", "⤢", "deplier");
+  deplier.type = "button";
+  deplier.title = "Agrandir la carte";
+  deplier.setAttribute("aria-label", "Agrandir la carte");
+  deplier.setAttribute("aria-expanded", "false");
+  deplier.addEventListener("click", () => {
+    const ouverte = carte.classList.toggle("deplie");
+    deplier.textContent = ouverte ? "⤡" : "⤢";
+    deplier.title = ouverte ? "Réduire la carte" : "Agrandir la carte";
+    deplier.setAttribute("aria-label", deplier.title);
+    deplier.setAttribute("aria-expanded", String(ouverte));
+    ajusterTitres();
+  });
+  droite.append(pastilleStatut(statut), deplier);
+  haut.append(element("span", type), droite);
   const total = d?.montant_ttc ?? d?.total_ttc;
   carte.dataset.total = total ?? "";
   const detail = element("details");
   detail.append(element("summary", "La fiche complète"), element("pre", JSON.stringify({ ...fiche, ...resultat }, null, 2)));
-  carte.append(haut, element("h3", d?.fournisseur ?? nom.replace(/\.pdf$/i, "")),
+  const titre = element("h3", d?.fournisseur ?? nom.replace(/\.pdf$/i, ""));
+  titre.title = titre.textContent; // le nom entier au survol, s'il est coupé
+  carte.append(haut, titre,
     element("div", [nom, dateSuisse(d?.date)].filter(Boolean).join(" · "), "fichier"));
   let nombre = null;
   if (total !== null && total !== undefined) {
@@ -1135,11 +1188,25 @@ function afficher(nom, fiche, resultat, file) {
   ajouterAuTableau(nom, type, d, fiche.validation ? { statut, motifs: resultat.motifs.map((m) => "accepté : " + m) } : resultat, rangement);
   if (aCorriger(fiche, statut)) $("final").lastChild.cells[11].append(element("br"), boutonCourrier(nom, "courrier petit"));
   $("cartes").appendChild(carte);
-  if (nombre) compter(nombre, total, (v) => `${d.devise ?? ""} ${montantSuisse(v)}`.trim());
+  if (nombre && !restauration) compter(nombre, total, (v) => `${d.devise ?? ""} ${montantSuisse(v)}`.trim());
   ranger($("cartes"));
   ranger($("final"));
   filtrer();
+  ajusterTitres();
+  sauvegarder();
 }
+
+// Le nom du fournisseur doit tenir sur une ligne : on réduit sa taille jusqu'à ce qu'il tienne (14 px au minimum,
+// puis il se termine par « … » et le nom entier reste visible au survol)
+function ajusterTitres() {
+  for (const h of document.querySelectorAll("#cartes .carte h3")) {
+    if (h.closest("[hidden]")) continue;
+    h.style.fontSize = "";
+    let taille = parseFloat(getComputedStyle(h).fontSize);
+    while (h.scrollWidth > h.clientWidth + 1 && taille > 14) { taille -= 1; h.style.fontSize = taille + "px"; }
+  }
+}
+addEventListener("resize", () => requestAnimationFrame(ajusterTitres));
 
 $("traiter").addEventListener("click", async () => {
   const cle = $("cle").value.trim();
@@ -1193,14 +1260,32 @@ $("lancer").addEventListener("click", async () => {
   const cle = $("cle").value.trim();
   if (cle) LECTEURS.modele = lecteurModele(cle); else delete LECTEURS.modele;
   const ref = await testReference(files, REFERENCE);
+  const doc = files.get("05-facture-menuiserie.pdf");
+  const stabilite = [];
+  for (const [nom, lecteur] of Object.entries(LECTEURS)) {
+    if (!doc) stabilite.push("Stabilité : document 05 non chargé.");
+    else {
+      const s = await testStabilite(doc, lecteur);
+      stabilite.push(`Stabilité « ${nom} » : ${s.identiques} / ${s.n} réponses identiques, ${s.variantes} variante(s), ${s.echecs} échec(s).`);
+    }
+  }
+  const resultats = { justes: ref.justes, total: ref.total, avecModele: Boolean(LECTEURS.modele), lignes: ref.lignes, stabilite };
+  afficherTests(resultats);
+  etatTests = resultats;
+  sauvegarder();
+  bouton.disabled = false;
+});
+
+// Affiche les résultats des deux tests (aussi après un rechargement de la page)
+function afficherTests(r) {
   const titre = document.createElement("h3");
-  titre.textContent = `Jeu de référence : ${ref.justes} / ${ref.total} champs justes`
-    + (LECTEURS.modele ? "" : " (sans clé : le modèle n'est pas testé)");
+  titre.textContent = `Jeu de référence : ${r.justes} / ${r.total} champs justes`
+    + (r.avecModele ? "" : " (sans clé : le modèle n'est pas testé)");
   const table = document.createElement("table");
   table.className = "test";
   table.innerHTML = "<colgroup><col class=\"c-doc\"><col class=\"c-champ\"><col class=\"c-val\"><col class=\"c-val\"><col class=\"c-res\"></colgroup><thead><tr><th>Document</th><th>Champ</th><th>Attendu</th><th>Obtenu</th><th>Résultat</th></tr></thead><tbody></tbody>";
   let precedent = null;
-  for (const l of ref.lignes) {
+  for (const l of r.lignes) {
     ligne(table.tBodies[0], [l.nom, `${l.groupe}.${l.champ}`, JSON.stringify(l.attendu),
       l.erreur || JSON.stringify(l.obtenu), l.juste ? "juste" : "faux"], l.juste ? "ok" : "ko");
     const tr = table.tBodies[0].lastChild;
@@ -1208,19 +1293,102 @@ $("lancer").addEventListener("click", async () => {
     precedent = l.nom;
   }
   const stab = document.createElement("div");
-  const doc = files.get("05-facture-menuiserie.pdf");
-  for (const [nom, lecteur] of Object.entries(LECTEURS)) {
-    const p = document.createElement("p");
-    if (!doc) p.textContent = "Stabilité : document 05 non chargé.";
-    else {
-      const s = await testStabilite(doc, lecteur);
-      p.textContent = `Stabilité « ${nom} » : ${s.identiques} / ${s.n} réponses identiques, ${s.variantes} variante(s), ${s.echecs} échec(s).`;
-    }
-    stab.appendChild(p);
-  }
-  zone.replaceChildren(titre, table, stab);
-  bouton.disabled = false;
+  for (const texte of r.stabilite) stab.appendChild(element("p", texte));
+  $("resultats").replaceChildren(titre, table, stab);
+}
+
+// ===== Garder le travail quand on recharge la page =====
+// Les résultats (fiches, statuts, corrections, validations, tests, filtres) vont dans le localStorage de ce navigateur ;
+// les PDF dans sa base IndexedDB. Rien ne part sur un serveur. La clé suit sa propre règle (case « mémoriser »).
+const CLE_ETAT = "pipeline-etat";
+let restauration = false, etatTests = null, mode = "apercu";
+
+function ouvrirBase() {
+  return new Promise((ok, ko) => {
+    const req = indexedDB.open("pipeline-melezes", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("pdf");
+    req.onsuccess = () => ok(req.result);
+    req.onerror = () => ko(req.error);
+  });
+}
+async function garderPDF(liste) {
+  try {
+    const base = await ouvrirBase(), tx = base.transaction("pdf", "readwrite"), magasin = tx.objectStore("pdf");
+    magasin.clear();
+    for (const f of liste) magasin.put(f, f.name);
+    await new Promise((ok, ko) => { tx.oncomplete = ok; tx.onerror = () => ko(tx.error); });
+    base.close();
+  } catch { annoncer("Les PDF n'ont pas pu être gardés dans ce navigateur"); }
+  majGarde();
+}
+async function lirePDF() {
+  try {
+    const base = await ouvrirBase(), magasin = base.transaction("pdf").objectStore("pdf");
+    const liste = await new Promise((ok, ko) => { const r = magasin.getAll(); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+    base.close();
+    return liste.filter((f) => f instanceof Blob).map((f) => (f instanceof File ? f : new File([f], f.name || "document.pdf", { type: "application/pdf" })));
+  } catch { return []; }
+}
+function sauvegarder() {
+  if (restauration) return;
+  try {
+    const docs = [...documents].map(([nom, x]) => ({ nom, fiche: x.fiche, resultat: x.resultat }));
+    localStorage.setItem(CLE_ETAT, JSON.stringify({ version: 1, documents: docs, filtre, filtreType, mode, tests: etatTests }));
+  } catch { /* stockage plein ou refusé : la page marche quand même */ }
+  majGarde();
+}
+function majGarde() {
+  const n = files.size;
+  $("garde").hidden = n === 0;
+  $("garde").textContent = n ? `${n} PDF gardé(s) dans ce navigateur : ils restent après un rechargement.` : "";
+  $("effacer").hidden = n === 0 && documents.size === 0;
+}
+function choisirMode(nouveau) {
+  mode = nouveau;
+  $("cartes").classList.toggle("complet", mode === "complet");
+  for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+}
+for (const b of document.querySelectorAll("[data-mode]")) b.addEventListener("click", () => { choisirMode(b.dataset.mode); ajusterTitres(); sauvegarder(); });
+// Les filtres sont gardés eux aussi
+for (const b of document.querySelectorAll("[data-filtre], button[data-type]")) b.addEventListener("click", sauvegarder);
+
+$("effacer").addEventListener("click", async () => {
+  if (!confirm("Effacer de ce navigateur les PDF, les résultats et les tests ? (La clé mémorisée n'est pas touchée.)")) return;
+  try { localStorage.removeItem(CLE_ETAT); } catch { /* ignoré */ }
+  await garderPDF([]);
+  files.clear(); documents.clear(); etatTests = null;
+  $("fichiers").value = "";
+  $("cartes").replaceChildren(); $("final").replaceChildren(); $("resultats").replaceChildren();
+  $("lancer").disabled = $("traiter").disabled = true;
+  permuter($("avancement"), "Résultats");
+  filtrer(); majEtapes(false); majGarde();
+  annoncer("Tout est effacé de ce navigateur");
 });
+
+// Au chargement : on remet les PDF, les cartes, le tableau, les tests et les filtres
+(async function restaurer() {
+  let etat = null;
+  try { etat = JSON.parse(localStorage.getItem(CLE_ETAT) || "null"); } catch { etat = null; }
+  const pdf = await lirePDF();
+  restauration = true;
+  try {
+    for (const f of pdf.sort((a, b) => a.name.localeCompare(b.name))) files.set(f.name, f);
+    if (etat?.version === 1) {
+      choisirMode(etat.mode === "complet" ? "complet" : "apercu");
+      filtre = etat.filtre || ""; filtreType = etat.filtreType || "";
+      for (const b of document.querySelectorAll("[data-filtre]")) b.setAttribute("aria-pressed", String(b.dataset.filtre === filtre));
+      for (const b of document.querySelectorAll("button[data-type]")) b.setAttribute("aria-pressed", String(b.dataset.type === filtreType));
+      for (const x of etat.documents || []) afficher(x.nom, x.fiche, x.resultat, files.get(x.nom));
+      if (etat.tests) { etatTests = etat.tests; afficherTests(etat.tests); }
+    }
+  } finally { restauration = false; }
+  $("lancer").disabled = $("traiter").disabled = files.size === 0;
+  if (documents.size) permuter($("avancement"), `${documents.size} document(s)`);
+  majEtapes(documents.size > 0);
+  filtrer(); majGarde();
+  if (files.size || documents.size) annoncer("Travail précédent retrouvé");
+})();
+
 </script>
 </body>
 </html>
