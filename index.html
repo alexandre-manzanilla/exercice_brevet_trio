@@ -733,16 +733,17 @@ function messageClair(err) {
 // Un document, dans l'ordre de l'énoncé. Chaque résultat est gardé même si l'étape suivante échoue.
 // Avancement des quatre étapes pour le document en cours : les étapes passées reçoivent leur vu
 const ETAPES_PIPELINE = ["tri", "facture", "offre", "controle"];
-function etapePipeline(courante, type) {
+function etapePipeline(courante, type, sansTri = false) {
   const k = ETAPES_PIPELINE.indexOf(courante);
-  const sansObjet = (e) => (e === "facture" && type !== "facture") || (e === "offre" && type !== "offre");
+  // Sans objet : le tri quand il n'a pas eu lieu (sans clé), la facture pour une offre et inversement
+  const sansObjet = (e) => (e === "tri" && sansTri) || (e === "facture" && type !== "facture") || (e === "offre" && type !== "offre");
   // Chalet : la série de fenêtres de l'étape en cours s'allume (tout est allumé au repos et à la fin)
   document.querySelectorAll("#nuit-chalet .nuit").forEach((g) => {
     g.style.opacity = courante === "" ? 1 : courante === "fin" || Number(g.dataset.etape) <= k ? 0 : 1;
   });
   document.querySelectorAll("#pipeline li").forEach((li) => {
     const e = li.dataset.etape, i = ETAPES_PIPELINE.indexOf(e);
-    const etat = courante === "fin" ? "fait" : courante === "" ? "" : i < k ? (sansObjet(e) ? "saute" : "fait") : i === k ? "en-cours" : "";
+    const etat = courante === "fin" ? (sansObjet(e) ? "saute" : "fait") : courante === "" ? "" : i < k ? (sansObjet(e) ? "saute" : "fait") : i === k ? "en-cours" : "";
     li.className = etat;
     li.setAttribute("aria-label", `${i + 1} ${li.textContent}${{ fait: ", fait", "en-cours": ", en cours", saute: ", sans objet" }[etat] ?? ""}`);
     if (etat === "en-cours") li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
@@ -763,7 +764,7 @@ async function traiter(file, cle, fiche, etat = () => {}) {
       fiche.total_texte = await lireTotal(file);
     }
     // 2 et 3. Puis le modèle, pour une facture ou une offre
-    etat("Le modèle lit le document", tri.type === "offre" ? "offre" : tri.type === "facture" ? "facture" : "controle");
+    if (tri.type === "facture" || tri.type === "offre") etat("Le modèle lit le document", tri.type); // un document « autre » n'est pas lu : il passe au contrôle
     const brut = await IA.extraire(doc, tri.type, cle);
     if (brut) {
       const { type, ...donnees } = versReference(tri.type, brut);
@@ -1386,9 +1387,9 @@ $("traiter").addEventListener("click", async () => {
     $("avance").value = (i - 1) / files.size; neigeMonter((i - 1) / files.size);
     const attente = squelette(nom);
     $("attente").replaceChildren(attente);
-    const etat = (t, e) => { permuter(attente.querySelector(".ia-etat"), t); if (e) etapePipeline(e, fiche.type ?? "facture"); };
+    const etat = (t, e) => { permuter(attente.querySelector(".ia-etat"), t); if (e) etapePipeline(e, fiche.type ?? "facture", !cle); };
     const fiche = { type: null, raison: "", qr: null, total_texte: null, donnees: null };
-    let resultat;
+    let resultat, erreurLot = false;
     if (arret) { // inutile de répéter la même erreur pour chaque document
       $("attente").replaceChildren();
       afficher(nom, fiche, { statut: "à vérifier", motifs: ["non traité : " + arret] }, file);
@@ -1403,15 +1404,21 @@ $("traiter").addEventListener("click", async () => {
         : { statut: "à vérifier", motifs: ["sans clé : ni tri ni extraction, seul le QR-facture est lu",
             ...(fiche.qr.trouve && controlerMontants(fiche.qr, fiche.total_texte).statut === "à vérifier" ? [controlerMontants(fiche.qr, fiche.total_texte).motif] : [])] };
     } catch (err) {
+      erreurLot = true;
       const message = messageClair(err);
       resultat = { statut: "à vérifier", motifs: ["erreur : " + message] };
       if (err.bloquante) arret = message;
     }
     $("attente").replaceChildren();
     afficher(nom, fiche, resultat, file);
+    if (!erreurLot) {
+      etapePipeline("fin", fiche.type ?? "facture", !cle); // le document est contrôlé : toutes ses étapes sont cochées
+      if (MOUVEMENT && i < files.size) await new Promise((r) => setTimeout(r, 450)); // le temps de voir les coches avant le document suivant
+    }
     $("avance").value = i / files.size; neigeMonter(i / files.size);
   }
-  etapePipeline("fin");
+  // Une erreur laisse l'étape atteinte sans coche, jamais cochée à tort
+  document.querySelectorAll("#pipeline li.en-cours").forEach((li) => { li.className = ""; li.removeAttribute("aria-current"); });
   arreterAttente();
   permuter($("avancement"), `${files.size} document(s)`);
   permuter($("traiter"), "Traiter les documents");
