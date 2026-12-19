@@ -442,7 +442,10 @@
   /* Le nom du fournisseur tient sur une ligne ; le nom entier s'affiche au survol. */
   #cartes .carte h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* Aperçu : chaque carte a la même hauteur et ne montre que l'essentiel. */
-  #cartes:not(.complet) .carte:not(.deplie) { height: 290px; overflow: hidden; }
+  #cartes:not(.complet) .carte:not(.deplie) { height: 300px; overflow: hidden; }
+  /* En aperçu, le bloc « Pourquoi » cède la place : le bouton « Examiner en grand » reste toujours entier, en bas */
+  #cartes:not(.complet) .carte:not(.deplie) .pourquoi { flex: 0 1 auto; min-height: 0; overflow: hidden; }
+  #cartes:not(.complet) .carte:not(.deplie) button.examiner { flex: none; margin-top: auto; }
   #cartes:not(.complet) .carte:not(.deplie) > :is(details, .courrier) { display: none; }
   #cartes:not(.complet) .carte:not(.deplie) .pourquoi ul { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   #cartes:not(.complet) .carte:not(.deplie) .pourquoi li + li { display: none; }
@@ -665,6 +668,16 @@ $("fichiers").addEventListener("change", (e) => {
   garderPDF([...files.values()]);
   sauvegarder();
 });
+
+// Les erreurs de pdf.js arrivent en anglais : on les dit en clair. Les autres messages sont déjà en français.
+function messageClair(err) {
+  const nom = err?.name || "", m = err?.message || String(err);
+  if (nom === "PasswordException" || /password/i.test(m)) return "PDF protégé par un mot de passe : ouvrez-le et enregistrez-le sans mot de passe";
+  if (/zero bytes|empty/i.test(m)) return "fichier vide";
+  if (nom === "InvalidPDFException" || /Invalid PDF|PDF header/i.test(m)) return "ce fichier n'est pas un PDF lisible (abîmé ou d'un autre format)";
+  if (nom === "MissingPDFException") return "fichier introuvable : choisissez-le à nouveau";
+  return m;
+}
 
 // Un document, dans l'ordre de l'énoncé. Chaque résultat est gardé même si l'étape suivante échoue.
 async function traiter(file, cle, fiche, etat = () => {}) {
@@ -1221,7 +1234,7 @@ $("traiter").addEventListener("click", async () => {
   filtrer();
   const d = new Date();
   const aujourdhui = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
-  let i = 0;
+  let i = 0, arret = null; // arret : la raison d'un arrêt général (clé refusée, crédit épuisé, réseau coupé)
   for (const [nom, file] of files) {
     permuter($("avancement"), `Document ${++i} sur ${files.size} : ${nom}`);
     permuter($("traiter"), `Traitement ${i} / ${files.size}`);
@@ -1231,14 +1244,23 @@ $("traiter").addEventListener("click", async () => {
     const etat = (t) => permuter(attente.querySelector(".ia-etat"), t);
     const fiche = { type: null, raison: "", qr: null, total_texte: null, donnees: null };
     let resultat;
+    if (arret) { // inutile de répéter la même erreur pour chaque document
+      $("attente").replaceChildren();
+      afficher(nom, fiche, { statut: "à vérifier", motifs: ["non traité : " + arret] }, file);
+      $("avance").value = i / files.size;
+      continue;
+    }
     try {
       await traiter(file, cle, fiche, etat);
       etat("Contrôle des montants");
       // 4. Contrôler
       resultat = cle ? controlerFiche(fiche, aujourdhui)
-        : { statut: "à vérifier", motifs: ["sans clé : ni tri ni extraction", ...(fiche.qr.trouve ? [controlerMontants(fiche.qr, fiche.total_texte).motif] : [])] };
+        : { statut: "à vérifier", motifs: ["sans clé : ni tri ni extraction, seul le QR-facture est lu",
+            ...(fiche.qr.trouve && controlerMontants(fiche.qr, fiche.total_texte).statut === "à vérifier" ? [controlerMontants(fiche.qr, fiche.total_texte).motif] : [])] };
     } catch (err) {
-      resultat = { statut: "à vérifier", motifs: ["erreur : " + err.message] };
+      const message = messageClair(err);
+      resultat = { statut: "à vérifier", motifs: ["erreur : " + message] };
+      if (err.bloquante) arret = message;
     }
     $("attente").replaceChildren();
     afficher(nom, fiche, resultat, file);
@@ -1250,7 +1272,8 @@ $("traiter").addEventListener("click", async () => {
   $("traiter").disabled = $("fichiers").disabled = false;
   majEtapes(true);
   const aVerifier = [...$("cartes").children].filter((c) => c.dataset.statut === "à vérifier").length;
-  annoncer(aVerifier ? `${files.size} documents traités, ${aVerifier} à vérifier` : `${files.size} documents traités, tout est réglé`);
+  if (arret) annoncer("Traitement arrêté : " + arret);
+  else annoncer(aVerifier ? `${files.size} documents traités, ${aVerifier} à vérifier` : `${files.size} documents traités, tout est réglé`);
 });
 
 $("lancer").addEventListener("click", async () => {

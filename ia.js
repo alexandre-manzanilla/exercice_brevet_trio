@@ -48,27 +48,55 @@ lignes : une entrée par article ou prestation, dans l'ordre, sans sous-total, T
   };
 
   /* ---------- Appel à OpenAI, avec nouvel essai si le service est saturé ---------- */
+  const DELAI_MS = 90000;           // au-delà, on abandonne l'appel au lieu d'attendre sans fin
+  const TAILLE_MAX = 50 * 1024 * 1024; // limite d'OpenAI pour un fichier envoyé
+
+  // Une erreur « bloquante » (clé refusée, crédit épuisé, réseau coupé) vaut pour tous les documents :
+  // index.html arrête alors le traitement au lieu de répéter la même erreur huit fois.
+  function erreur(message, bloquante = false) {
+    const e = new Error(message);
+    e.bloquante = bloquante;
+    return e;
+  }
+
   async function appeler(chemin, cle, corps) {
-    if (!cle) throw new Error("Il manque la clé OpenAI.");
+    if (!cle) throw erreur("Il manque la clé OpenAI.", true);
     for (let essai = 0; ; essai++) {
       let r;
+      const arret = new AbortController();
+      const minuteur = setTimeout(() => arret.abort(), DELAI_MS);
       try {
         r = await fetch(ADRESSE + chemin, {
           method: "POST",
           headers: {"Content-Type": "application/json", Authorization: "Bearer " + cle.trim()},
-          body: JSON.stringify(corps)
+          body: JSON.stringify(corps),
+          signal: arret.signal
         });
-      } catch (e) { throw new Error("OpenAI n'a pas pu être joint. Vérifiez la connexion."); }
+      } catch (e) {
+        if (e.name === "AbortError") throw erreur(`OpenAI n'a pas répondu en ${DELAI_MS / 1000} secondes. Réessayez plus tard.`);
+        throw erreur("OpenAI n'a pas pu être joint. Vérifiez la connexion internet.", true);
+      } finally {
+        clearTimeout(minuteur);
+      }
       if (r.ok) return r.json();
-      const detail = (await r.json().catch(() => ({}))).error?.message || "";
-      const passager = r.status >= 500 || (r.status === 429 && !/quota|billing/i.test(detail));
+      // Le message d'OpenAI peut recopier une partie de la clé : on ne l'affiche pas tel quel
+      const detail = ((await r.json().catch(() => ({}))).error?.message || "").replace(/\bs[k]-[\w*-]+/g, "[clé masquée]");
+      const quota = /quota|billing|credit/i.test(detail);
+      const passager = r.status >= 500 || (r.status === 429 && !quota);
       if (passager && essai < 3) { await new Promise(f => setTimeout(f, 1500 * 2 ** essai)); continue; }
-      throw new Error(`OpenAI a répondu par l'erreur ${r.status}. ${detail}`);
+      if (r.status === 401) throw erreur("Clé OpenAI refusée (erreur 401) : vérifiez la clé collée.", true);
+      if (r.status === 403) throw erreur("Accès refusé par OpenAI (erreur 403) : la clé n'a pas le droit d'utiliser ce modèle.", true);
+      if (r.status === 404) throw erreur(`Modèle ou adresse introuvable chez OpenAI (erreur 404). ${detail}`, true);
+      if (r.status === 429 && quota) throw erreur("Crédit OpenAI épuisé (erreur 429) : rechargez le crédit du compte OpenAI.", true);
+      if (r.status === 429) throw erreur("OpenAI est saturé (erreur 429) : réessayez dans une minute.");
+      if (r.status >= 500) throw erreur(`OpenAI est en panne (erreur ${r.status}) : réessayez plus tard.`);
+      throw erreur(`OpenAI a refusé la demande (erreur ${r.status}). ${detail}`.trim());
     }
   }
 
   /* ---------- Préparer : le texte pour le tri, le PDF en base64 pour l'extraction ---------- */
   async function preparer(fichier) {
+    if (fichier.size > TAILLE_MAX) throw erreur("PDF trop lourd : OpenAI accepte au plus 50 Mo par fichier.");
     const octets = new Uint8Array(await fichier.arrayBuffer());
     let binaire = "";
     for (let i = 0; i < octets.length; i += 32768) binaire += String.fromCharCode(...octets.subarray(i, i + 32768));
@@ -117,5 +145,5 @@ lignes : une entrée par article ou prestation, dans l'ordre, sans sous-total, T
     return JSON.parse(contenu.filter(c => c.type === "output_text").map(c => c.text).join(""));
   }
 
-  return {preparer, trier, extraire, SCHEMAS};
+  return {preparer, trier, extraire, SCHEMAS, SEUIL, MODELE};
 })();
