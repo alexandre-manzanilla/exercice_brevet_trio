@@ -396,6 +396,10 @@
   .barre-tableau h2 { margin: 0 auto 0 0; }
   button.export { width: auto; padding: 0 22px; background: #8fd3b02e; color: #c9f0dc; border: 1px solid #8fd3b080; font-weight: 600; }
   button.export:hover:not(:disabled) { background: #8fd3b04d; }
+  .champ { position: relative; }
+  .commandes .champ input#cle { padding-right: 110px; }
+  .commandes .champ .memo { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 6px; height: auto; margin: 0; font-size: 12px; text-transform: none; letter-spacing: 0; color: #ffffffb3; cursor: pointer; }
+  .commandes .champ .memo input { display: inline-block; width: 16px; height: 16px; min-height: 0; margin: 0; padding: 0; accent-color: #ef7d3c; }
   /* Courrier au fournisseur */
   button.courrier { background: none; color: #ffd9b8; border: 1px solid #ef7d3c99; margin-top: 8px; font-weight: 600; }
   button.courrier:hover { background: #ef7d3c26; }
@@ -438,7 +442,7 @@
     <li id="etape-pdf">PDF</li>
     <li id="etape-go">Traiter</li>
   </ol>
-  <label class="champ"><span class="lecteur">Clé OpenAI (elle n'est pas enregistrée)</span><input id="cle" type="password" autocomplete="off" placeholder="Clé OpenAI (facultative)"></label>
+  <div class="champ"><label class="lecteur" for="cle">Clé OpenAI</label><input id="cle" type="password" autocomplete="off" placeholder="Clé OpenAI (facultative)"><label class="memo" title="Garde la clé dans ce navigateur seulement. À éviter sur un poste partagé."><input type="checkbox" id="memo"> mémoriser</label></div>
   <label class="depot" id="depot"><span>Glissez les PDF ici ou</span><input id="fichiers" type="file" accept="application/pdf" multiple></label>
   <button id="traiter" disabled>Traiter les documents</button>
   
@@ -571,6 +575,20 @@ function majEtapes(fini) {
   if (fini !== undefined) $("etape-go").classList.toggle("fait", fini);
 }
 $("cle").addEventListener("input", () => majEtapes());
+// Clé mémorisée seulement si la case est cochée : localStorage de ce navigateur, jamais dans le code ni sur un serveur
+try {
+  const gardee = localStorage.getItem("cle-openai");
+  if (gardee) { $("cle").value = gardee; $("memo").checked = true; majEtapes(); }
+} catch { /* stockage indisponible : la clé reste à saisir */ }
+const memoriserCle = () => {
+  try {
+    if ($("memo").checked && $("cle").value.trim()) localStorage.setItem("cle-openai", $("cle").value.trim());
+    else localStorage.removeItem("cle-openai");
+  } catch { /* ignoré */ }
+};
+$("memo").addEventListener("change", memoriserCle);
+$("cle").addEventListener("input", memoriserCle);
+
 // Glisser-déposer : les fichiers qui ne sont pas des PDF sont ignorés
 const depot = $("depot");
 for (const ev of ["dragenter", "dragover"]) depot.addEventListener(ev, (e) => { e.preventDefault(); if (!$("fichiers").disabled) depot.classList.add("survol"); });
