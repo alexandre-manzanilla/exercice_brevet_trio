@@ -1,0 +1,87 @@
+/* Design 3 : tout en dégradés, du bleu nuit au violet et au rose. Tout est limité à body.design3. */
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/lato@5.3.1/300.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/lato@5.3.1/400.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/lato@5.3.1/700.css");
+
+#vague, #graphiques { display: none; }
+body.design3 {
+  --rose: linear-gradient(150deg, #cf3f8b, #8a3f9e 60%, #5a45a3);
+  --violet: linear-gradient(150deg, #6d69cf, #4a5fb8 55%, #2f6396);
+  --turquoise: linear-gradient(150deg, #1b7f8b, #2f6a9e 55%, #4b57ab);
+  --voile: linear-gradient(160deg, #ffffff26, #ffffff0d);
+  --encre: #2a2757; --doux: #dcd8f0;
+  background: #7d3a80 linear-gradient(180deg, #1c3a4d 0, #2b3a69 620px, #4b3a80 60%, #8d3b80 100%) no-repeat;
+  color: #fff; font-family: Lato, "Avenir Next", "Segoe UI", sans-serif; font-size: 16px; overflow-x: clip;
+}
+.design3 :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.design3 button { border-radius: 99px; text-transform: none; font-weight: 700; }
+.design3 .choix-design button { color: #fff; border-color: #ffffff66; }
+.design3 .choix-design button[aria-pressed="true"] { background: var(--rose); color: #fff; border-color: transparent; background-origin: border-box; }
+.design3 header { background: none; color: #fff; text-align: center; padding: 12px 16px 8px; margin-bottom: 0; border-radius: 0; }
+.design3 header p { text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--doux); }
+.design3 h1 { font-weight: 300; font-size: clamp(2.6rem, 8vw, 4.4rem); line-height: 1.12; text-transform: none; }
+.design3 h2 { font-weight: 300; font-size: 1.85rem; text-transform: none; }
+.design3 .tests > p span { color: var(--doux); font-size: 14px; }
+.design3 .tests { border-color: #ffffff40; }
+
+/* La vague : le graphique des factures, sur toute la largeur */
+.design3 #vague { display: block; position: relative; margin: 0 calc(50% - 50vw) 34px; }
+.design3 #vague h3 { font-weight: 300; font-size: 1.5rem; text-align: center; margin: 12px 12px 0; }
+.design3 .sous { text-align: center; margin: 4px 12px 8px; font-size: 15px; color: var(--doux); }
+.design3 #vague svg { display: block; width: 100%; }
+.design3 svg text { fill: #fff; font-family: inherit; font-size: 13px; }
+.design3 .legende { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin: 0; padding: 0 12px; list-style: none; font-size: 14px; }
+.design3 .legende li::before { content: ""; display: inline-block; width: 22px; height: 10px; border-radius: 5px; background: var(--c); margin-right: 8px; }
+.design3 .bulle { position: absolute; z-index: 2; pointer-events: none; background: #fff; color: var(--encre); border-radius: 12px; padding: 8px 12px; font-size: 13px; line-height: 1.45; box-shadow: 0 6px 20px #0006; max-width: 230px; white-space: pre-line; }
+
+.design3 #graphiques { display: grid; gap: 28px; margin-bottom: 36px; }
+.design3 .ecran { position: relative; margin: 0; min-width: 0; }
+.design3 .ecran h3 { font-weight: 300; font-size: 1.5rem; text-align: center; margin: 0; }
+.design3 .ecran svg { display: block; width: 100%; margin-top: 14px; overflow: visible; }
+.design3 .ecran .attente { color: var(--doux); text-align: center; max-width: 34ch; margin: 18px auto; line-height: 1.45; }
+@media (min-width: 620px) { .design3 #graphiques { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); } }
+
+/* Commandes */
+.design3 .commandes { background: var(--voile); color: #fff; border-radius: 24px; }
+.design3 .commandes label { text-transform: none; font-size: 14px; }
+.design3 .commandes input { background: #1c2c5466; color: #fff; border: 1px solid #ffffff73; border-radius: 14px; }
+.design3 .commandes input[type="file"] { font-size: 14px; padding: 9px; }
+.design3 .commandes small { color: var(--doux); font-size: 13px; line-height: 1.4; }
+.design3 #traiter, .design3 #lancer { background: var(--rose); background-origin: border-box; border-color: transparent; color: #fff; padding: 15px; }
+.design3 #traiter:hover:enabled, .design3 #lancer:hover:enabled { filter: brightness(1.12); }
+
+/* Filtres et récapitulatif */
+.design3 .filtres { gap: 6px; }
+.design3 .filtres button { color: #fff; font-weight: 400; padding: 7px 14px; }
+.design3 .filtres button:hover { background: #ffffff1f; }
+.design3 .filtres button[aria-pressed="true"] { background: var(--violet); font-weight: 700; }
+.design3 #recap { background: var(--voile); border: 0; border-radius: 24px; }
+.design3 #recap h3 { color: #fff; font-weight: 300; font-size: 1.3rem; text-transform: none; }
+.design3 #cartes { gap: 16px; align-items: start; }
+.design3 #cartes:empty::after { border-color: #ffffff80; border-radius: 24px; color: #fff; }
+
+/* Cartes : un dégradé par statut */
+.design3 .carte, .design3 .carte.trier { background: var(--rose); color: #fff; border-radius: 24px; padding: 20px 24px; box-shadow: 0 14px 30px #150f3a40; }
+.design3 .carte.ok { background: var(--violet); }
+.design3 .carte.valide { background: var(--turquoise); }
+.design3 .haut { text-transform: none; font-size: 14px; align-items: center; }
+.design3 .haut > span:first-child { display: inline-block; }
+.design3 .haut > span::first-letter { text-transform: uppercase; }
+.design3 .pastille { display: inline-block; border: 0; background: #ffffff2e; padding: 4px 14px; font-weight: 700; }
+.design3 .carte h3 { font-weight: 300; font-size: 1.7rem; line-height: 1.2; text-transform: none; }
+.design3 .fichier { opacity: 1; font-size: 14px; }
+.design3 .carte .montant { font-size: 1.6rem; font-weight: 400; }
+.design3 .carte summary { text-transform: none; font-size: 14px; }
+.design3 .pourquoi { background: #221a4d73; color: #fff; border-radius: 16px; }
+.design3 .pourquoi strong { color: #fff; text-transform: none; letter-spacing: 0; font-size: 14px; }
+.design3 .corriger form { background: #fff; color: var(--encre); border-radius: 16px; }
+.design3 .corriger label { text-transform: none; font-size: 14px; }
+.design3 .corriger input, .design3 .corriger select { border-radius: 12px; border-color: #8581ad; color: var(--encre); }
+.design3 .corriger button { background: var(--rose); background-origin: border-box; border-color: transparent; color: #fff; }
+.design3 .corriger button.secondaire { background: #fff; color: var(--encre); border-color: var(--encre); }
+
+/* Tableaux */
+.design3 .tableau { border-radius: 20px; box-shadow: 0 14px 30px #150f3a40; }
+.design3 table { color: var(--encre); background: linear-gradient(100deg, #fff, #f3effb 60%, #fbeaf4); font-size: 13px; }
+.design3 th, .design3 td { border-color: #d9d3ea; }
+.design3 td.ko { color: #a32a6a; font-weight: 700; } .design3 td.ok { color: #454ab0; font-weight: 700; }

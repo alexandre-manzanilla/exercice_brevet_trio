@@ -116,12 +116,14 @@
   .design2 .tableau { box-shadow: 0 6px 24px #10302a14; }
   .design2 .tests { border-color: var(--menthe); }
 </style>
+<link rel="stylesheet" href="design3.css">
 </head>
 <body>
 <nav class="choix-design" aria-label="Choix du design">
   <a class="lien-app2" href="https://rebeccamanoli-cyber.github.io/pipeline-hotel/" target="_blank" rel="noopener">Application 2</a>
   <button type="button" data-design="1" aria-pressed="true">Design 1</button>
   <button type="button" data-design="2" aria-pressed="false">Design 2</button>
+  <button type="button" data-design="3" aria-pressed="false">Design 3</button>
 </nav>
 <header>
   <p>Hôtel Les Mélèzes SA</p>
@@ -273,12 +275,14 @@ for (const bouton of document.querySelectorAll("button[data-type]")) bouton.addE
 
 // Le choix du design est gardé dans le navigateur, sans toucher aux résultats
 function choisirDesign(n) {
-  document.body.classList.toggle("design2", n === "2");
+  for (const d of ["2", "3"]) document.body.classList.toggle("design" + d, n === d);
   for (const b of document.querySelectorAll("button[data-design]")) b.setAttribute("aria-pressed", String(b.dataset.design === n));
   try { localStorage.setItem("design", n); } catch {}
 }
 for (const b of document.querySelectorAll("button[data-design]")) b.addEventListener("click", () => choisirDesign(b.dataset.design));
-try { choisirDesign(localStorage.getItem("design") === "2" ? "2" : "1"); } catch {}
+let designGarde = "1";
+try { designGarde = localStorage.getItem("design"); } catch {}
+choisirDesign(["2", "3"].includes(designGarde) ? designGarde : "1");
 
 // Résumé affiché par le design 2 : montants des factures et part des documents réglés
 function bilan(cartes) {
@@ -518,5 +522,6 @@ $("lancer").addEventListener("click", async () => {
   bouton.disabled = false;
 });
 </script>
+<script src="design3.js"></script>
 </body>
 </html>
