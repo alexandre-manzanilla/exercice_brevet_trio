@@ -462,17 +462,54 @@
   /* Les PDF gardés dans ce navigateur, et le bouton pour tout effacer */
   .garde { margin: 6px 2px 0; font-size: 12px; color: #ffffffcc; }
   button.effacer { min-height: 36px; padding: 6px 12px; font-size: 12px; margin-top: 8px; }
+  /* Avancement des quatre étapes : le vu apparaît à mesure que le document passe chaque étape */
+  .pipeline { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; counter-reset: p; }
+  .pipeline li { counter-increment: p; display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px 5px 6px; border-radius: 99px; background: #ffffffb3; color: #4d4a57; font-size: 14px; font-weight: 600; transition: background-color var(--t) var(--ease), color var(--t) var(--ease), box-shadow var(--t) var(--ease); }
+  .pipeline li::before { content: counter(p); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #1d1b2622; color: #4d4a57; font-size: 12px; transition: background-color var(--t) var(--ease), transform var(--t) var(--ressort); }
+  .pipeline li.en-cours { background: #fff; color: #1d1b26; box-shadow: 0 0 0 2px #ef7d3c; }
+  .pipeline li.en-cours::before { background: #ef7d3c; color: #fff; animation: pouls 1.1s var(--ease-inout) infinite; }
+  .pipeline li.fait { background: #e3f4ea; color: #1f6b46; }
+  .pipeline li.fait::before { content: "✓"; background: #2e8b63; color: #fff; transform: scale(1.05); }
+  .pipeline li.saute { opacity: .55; }
+  @keyframes pouls { 50% { transform: scale(1.18); } }
+  /* Scène : la neige monte sur la montagne avec l'attente et l'avancement, un skieur descend la piste chaque minute d'attente */
+  #skieur { pointer-events: none; }
+  .nuit { transition: opacity .7s var(--ease); }
 </style>
 </head>
 <body class="design2 theme-verre">
 <header class="entete">
-  <!-- Paysage d'hiver et hôtel : dessin de Rebecca (paysage.svg), neige animée en canevas -->
-  <img class="paysage" src="paysage.svg" alt="">
+  <!-- Paysage d'hiver et hôtel : dessin de Rebecca (paysage-fond.svg et paysage-avant.svg, coupés pour glisser la neige entre la montagne et les sapins), neige animée en canevas -->
+  <svg class="paysage" id="scene" viewBox="0 -140 880 440" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <clipPath id="clip-montagne"><polygon points="575.0,34.0 567.9,33.2 561.2,35.4 555.0,38.2 548.6,36.6 541.4,41.0 534.2,46.8 528.1,49.7 521.3,58.8 514.8,61.2 507.8,66.2 501.4,72.4 495.8,85.2 489.0,99.9 482.7,108.1 476.1,114.6 470.0,120.0 459.5,123.1 449.5,125.1 439.0,131.7 428.4,132.4 417.9,141.7 406.9,155.7 397.2,161.8 386.3,175.4 374.8,182.2 363.5,184.6 351.8,192.7 340.9,201.0 330.4,217.5 321.3,229.9 311.0,240.7 300.0,250.0 300.0,260.0 560.0,260.0 560.0,255.0 562.3,235.9 565.0,227.7 567.7,217.0 571.2,206.0 574.4,201.9 577.2,195.4 580.0,189.9 582.2,180.2 584.2,179.7 586.1,177.1 587.9,171.7 589.9,168.4 592.5,160.8 595.0,148.2 597.3,145.2 600.0,140.0 597.4,126.7 595.2,117.9 593.2,106.2 592.0,100.5 590.5,94.5 588.9,88.7 588.0,86.9 586.9,82.4 584.9,72.5 583.2,67.5 581.4,63.8 579.9,61.0 578.5,49.7 577.0,43.6 575.7,40.3 575.0,34.0"/><polygon points="575.0,34.0 575.7,40.3 577.0,43.6 578.5,49.7 579.9,61.0 581.4,63.8 583.2,67.5 584.9,72.5 586.9,82.4 588.0,86.9 588.9,88.7 590.5,94.5 592.0,100.5 593.2,106.2 595.2,117.9 597.4,126.7 600.0,140.0 597.3,145.2 595.0,148.2 592.5,160.8 589.9,168.4 587.9,171.7 586.1,177.1 584.2,179.7 582.2,180.2 580.0,189.9 577.2,195.4 574.4,201.9 571.2,206.0 567.7,217.0 565.0,227.7 562.3,235.9 560.0,255.0 560.0,260.0 860.0,260.0 860.0,250.0 849.3,247.1 837.8,239.1 827.7,236.2 816.8,228.7 806.4,218.8 795.5,216.6 785.5,215.6 775.5,212.9 766.4,203.9 756.1,191.0 745.2,186.9 734.6,181.7 722.5,170.1 711.8,160.3 701.1,135.2 690.0,118.0 683.1,114.5 676.7,111.6 669.7,104.7 662.9,90.6 655.2,84.2 648.2,81.1 641.2,75.5 635.1,65.8 627.5,61.2 620.4,61.1 612.7,56.5 605.7,52.4 598.3,51.8 591.0,49.3 583.3,39.8 575.0,34.0"/></clipPath>
+      <filter id="flou-neige" x="-5%" y="-10%" width="110%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
+      <path id="piste-ski" d="M576 60 C 560 100, 610 120, 588 150 S 540 200, 575 228 S 640 250, 650 262"/>
+    </defs>
+    <image href="paysage-fond.svg" x="0" y="-140" width="880" height="440" preserveAspectRatio="none"/>
+    <g clip-path="url(#clip-montagne)"><rect x="280" y="30" width="600" height="236" fill="#566480" opacity=".34"/><path id="neige-montagne" fill="#ffffff" opacity=".9" filter="url(#flou-neige)" d=""/></g>
+    <image href="paysage-avant.svg" x="0" y="-140" width="880" height="440" preserveAspectRatio="none"/>
+    <!-- Fenêtres du chalet : éteintes au départ, une série s'allume à chaque étape (1 Trier, 2 Facture, 3 Offre, 4 Contrôler) -->
+    <g transform="translate(742,268)" fill="#2b1f1a" id="nuit-chalet">
+      <g class="nuit" data-etape="0"><rect x="-66" y="-24" width="6" height="7" rx=".6"/><rect x="-57" y="-24" width="6" height="7" rx=".6"/><rect x="-48" y="-24" width="6" height="7" rx=".6"/><rect x="-33" y="-13" width="20" height="8" rx=".8"/><rect x="13" y="-13" width="20" height="8" rx=".8"/></g>
+      <g class="nuit" data-etape="1"><rect x="-34" y="-36" width="7" height="9" rx=".6"/><rect x="-22.5" y="-36" width="7" height="9" rx=".6"/><rect x="-11" y="-36" width="7" height="9" rx=".6"/><rect x="0.5" y="-36" width="7" height="9" rx=".6"/><rect x="12" y="-36" width="7" height="9" rx=".6"/><rect x="23.5" y="-36" width="7" height="9" rx=".6"/></g>
+      <g class="nuit" data-etape="2"><rect x="-34" y="-56" width="7" height="9" rx=".6"/><rect x="-22.5" y="-56" width="7" height="9" rx=".6"/><rect x="-11" y="-56" width="7" height="9" rx=".6"/><rect x="0.5" y="-56" width="7" height="9" rx=".6"/><rect x="12" y="-56" width="7" height="9" rx=".6"/><rect x="23.5" y="-56" width="7" height="9" rx=".6"/></g>
+      <g class="nuit" data-etape="3"><circle cx="0" cy="-70" r="5.4"/><rect x="-6" y="-13" width="12" height="13" rx="1"/></g>
+    </g>
+    <g id="skieur" opacity="0"><g transform="scale(1.35)">
+      <line x1="-8" y1="7" x2="8" y2="5.5" stroke="#2b2f3a" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M-.5 6 L-1.5 -1 L2.5 -5.5" stroke="#d9531e" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="1" y1="-3" x2="-6" y2="3.5" stroke="#2b2f3a" stroke-width=".9" stroke-linecap="round"/>
+      <circle cx="3" cy="-7.8" r="2.3" fill="#2b2f3a"/>
+    </g></g>
+  </svg>
   <canvas id="neige" aria-hidden="true"></canvas>
   <div class="entete-texte">
     <p class="accroche">Hôtel Les Mélèzes SA · Champéry</p>
     <h1>Pipeline<br>de documents</h1>
-    <p class="sous-titre">1 Trier · 2 Facture · 3 Offre · 4 Contrôler</p>
+    <ol class="pipeline" id="pipeline" aria-label="Avancement du document en cours">
+      <li data-etape="tri">Trier</li><li data-etape="facture">Facture</li><li data-etape="offre">Offre</li><li data-etape="controle">Contrôler</li>
+    </ol>
   </div>
   <div class="bilan">
     <div><p>Total des factures<strong id="bilan-total">CHF 0.00</strong></p><p>Dont à vérifier<strong id="bilan-verifier">CHF 0.00</strong></p></div>
@@ -655,9 +692,23 @@ depot.addEventListener("drop", (e) => {
   $("fichiers").dispatchEvent(new Event("change"));
 });
 
-$("fichiers").addEventListener("change", (e) => {
+// Deux fichiers au contenu identique (empreinte SHA-256) : le second est écarté avant tout traitement
+async function empreinte(file) {
+  try {
+    const octets = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+    return [...new Uint8Array(octets)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  } catch { return null; } // contexte non sécurisé : pas de contrôle, le contrôle métier reste actif
+}
+$("fichiers").addEventListener("change", async (e) => {
   files.clear();
-  for (const file of [...e.target.files].sort((a, b) => a.name.localeCompare(b.name))) files.set(file.name, file);
+  const vus = new Map(), ignores = [];
+  for (const file of [...e.target.files].sort((a, b) => a.name.localeCompare(b.name))) {
+    const h = await empreinte(file);
+    if (h && vus.has(h)) { ignores.push(`${file.name} (identique à ${vus.get(h)})`); continue; }
+    if (h) vus.set(h, file.name);
+    files.set(file.name, file);
+  }
+  if (ignores.length) annoncer(`Doublon ignoré : ${ignores.join(", ")}`);
   documents.clear();
   $("cartes").replaceChildren();
   $("final").replaceChildren();
@@ -680,28 +731,46 @@ function messageClair(err) {
 }
 
 // Un document, dans l'ordre de l'énoncé. Chaque résultat est gardé même si l'étape suivante échoue.
+// Avancement des quatre étapes pour le document en cours : les étapes passées reçoivent leur vu
+const ETAPES_PIPELINE = ["tri", "facture", "offre", "controle"];
+function etapePipeline(courante, type) {
+  const k = ETAPES_PIPELINE.indexOf(courante);
+  const sansObjet = (e) => (e === "facture" && type !== "facture") || (e === "offre" && type !== "offre");
+  // Chalet : la série de fenêtres de l'étape en cours s'allume (tout est allumé au repos et à la fin)
+  document.querySelectorAll("#nuit-chalet .nuit").forEach((g) => {
+    g.style.opacity = courante === "" ? 1 : courante === "fin" || Number(g.dataset.etape) <= k ? 0 : 1;
+  });
+  document.querySelectorAll("#pipeline li").forEach((li) => {
+    const e = li.dataset.etape, i = ETAPES_PIPELINE.indexOf(e);
+    const etat = courante === "fin" ? "fait" : courante === "" ? "" : i < k ? (sansObjet(e) ? "saute" : "fait") : i === k ? "en-cours" : "";
+    li.className = etat;
+    li.setAttribute("aria-label", `${i + 1} ${li.textContent}${{ fait: ", fait", "en-cours": ", en cours", saute: ", sans objet" }[etat] ?? ""}`);
+    if (etat === "en-cours") li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+  });
+}
+
 async function traiter(file, cle, fiche, etat = () => {}) {
   if (cle) {
     // 1. Trier
-    etat("Tri : facture, offre ou autre ?");
+    etat("Tri : facture, offre ou autre ?", "tri");
     const doc = await IA.preparer(file);
     const tri = await IA.trier(doc, cle);
     Object.assign(fiche, { type: tri.type, confiance: tri.confiance, raison: tri.raison });
     // 2. Facture : d'abord le QR, sans IA
     if (tri.type === "facture") {
-      etat("Lecture du code QR");
+      etat("Lecture du code QR", "facture");
       fiche.qr = await lireQR(file);
       fiche.total_texte = await lireTotal(file);
     }
     // 2 et 3. Puis le modèle, pour une facture ou une offre
-    etat("Le modèle lit le document");
+    etat("Le modèle lit le document", tri.type === "offre" ? "offre" : tri.type === "facture" ? "facture" : "controle");
     const brut = await IA.extraire(doc, tri.type, cle);
     if (brut) {
       const { type, ...donnees } = versReference(tri.type, brut);
       fiche.donnees = donnees;
     }
   } else {
-    etat("Lecture du code QR");
+    etat("Lecture du code QR", "facture");
     fiche.qr = await lireQR(file);
     fiche.total_texte = await lireTotal(file);
   }
@@ -779,6 +848,72 @@ for (const bouton of document.querySelectorAll("button[data-type]")) bouton.addE
   };
   dessiner();
 })();
+
+// Scène de l'en-tête. Cadrage : le SVG garde la même vue que l'ancienne image (bas aligné, 50 % au bureau, 84 % au téléphone)
+function cadrerScene() {
+  const svg = $("scene"), L = svg.clientWidth, H = svg.clientHeight;
+  if (!L || !H) return;
+  const p = matchMedia("(max-width: 640px)").matches ? 0.84 : 0.5;
+  const s = Math.max(L / 880, H / 440), vw = L / s, vh = H / s;
+  svg.setAttribute("viewBox", `${(880 - vw) * p} ${-140 + 440 - vh} ${vw} ${vh}`);
+}
+cadrerScene();
+addEventListener("resize", cadrerScene);
+
+// Neige sur la montagne : le niveau monte vers 1 avec l'avancement et le temps d'attente, sans jamais redescendre pendant un traitement
+const SOMMET = 33, PIED = 262;
+const neige = { niveau: 0.06, cible: 0.06 };
+function dessinerNeige() {
+  const y0 = SOMMET + (PIED - SOMMET) * neige.niveau;
+  let d = `M280 ${SOMMET - 6} H880 V${y0.toFixed(1)}`;
+  for (let x = 880; x >= 280; x -= 20) d += ` L${x} ${(y0 + Math.sin(x * 0.05) * 5 + Math.sin(x * 0.13) * 3).toFixed(1)}`;
+  $("neige-montagne").setAttribute("d", d + " Z");
+}
+function animerNeige() {
+  if (!MOUVEMENT) { neige.niveau = neige.cible; dessinerNeige(); return; }
+  if (neige.enCours) return;
+  neige.enCours = true;
+  let avant = performance.now();
+  const pas = (t) => {
+    const dt = Math.min((t - avant) / 1000, 0.25); avant = t; // même vitesse quel que soit le rythme d'affichage
+    neige.niveau += (neige.cible - neige.niveau) * (1 - Math.exp(-dt * 2.5));
+    if (Math.abs(neige.cible - neige.niveau) < 0.002) { neige.niveau = neige.cible; neige.enCours = false; }
+    dessinerNeige();
+    if (neige.enCours) requestAnimationFrame(pas);
+  };
+  requestAnimationFrame(pas);
+}
+const neigeMonter = (v) => { neige.cible = Math.max(neige.cible, Math.min(1, v)); animerNeige(); };
+const neigeRegler = (v) => { neige.cible = v; animerNeige(); };
+dessinerNeige();
+
+// Skieur : descend la piste dessinée dans le paysage, une fois par minute d'attente
+function descendreSkieur() {
+  if (!MOUVEMENT) return; // mouvement réduit : pas d'animation
+  const piste = $("piste-ski"), skieur = $("skieur"), total = piste.getTotalLength(), duree = 7000, debut = performance.now();
+  const pas = (t) => {
+    const k = Math.min((t - debut) / duree, 1), e = k * k * (3 - 2 * k) * 0.35 + k * 0.65; // départ et arrivée doux
+    const a = piste.getPointAtLength(total * e), b = piste.getPointAtLength(Math.min(total * e + 2, total));
+    skieur.setAttribute("transform", `translate(${a.x} ${a.y}) rotate(${Math.atan2(b.y - a.y, b.x - a.x) * 18 / Math.PI})`);
+    skieur.setAttribute("opacity", String(Math.min(1, k * 12, (1 - k) * 8)));
+    if (k < 1) requestAnimationFrame(pas); else skieur.setAttribute("opacity", "0");
+  };
+  requestAnimationFrame(pas);
+}
+
+// Attente : le temps fait monter la neige, chaque minute passée lance un skieur
+let debutAttente = 0, minuteurAttente = null, minutesPassees = 0;
+function demarrerAttente() {
+  clearInterval(minuteurAttente);
+  debutAttente = Date.now(); minutesPassees = 0;
+  neigeRegler(0.06);
+  minuteurAttente = setInterval(() => {
+    const t = (Date.now() - debutAttente) / 1000;
+    neigeMonter(Math.min(t / 120, 0.95));
+    if (Math.floor(t / 60) > minutesPassees) { minutesPassees = Math.floor(t / 60); descendreSkieur(); }
+  }, 1000);
+}
+function arreterAttente() { clearInterval(minuteurAttente); neigeMonter(1); }
 
 // Résumé affiché dans l'en-tête : montants des factures et part des documents réglés
 function bilan(cartes) {
@@ -1045,7 +1180,7 @@ function formulaire(nom, fiche, resultat, file) {
     appliquer();
     fiche.validation = valide ? jourCourant() : null;
     const suite = () => {
-      redessiner(nom, fiche, controlerFiche(fiche, jourCourant()), file);
+      redessiner(nom, fiche, controlerAvecDoublons(nom, fiche, jourCourant()), file);
       annoncer(`${nom} : ${valide ? "validé à la main" : "recontrôlé"}`);
     };
     if (!valide || !MOUVEMENT) return suite();
@@ -1084,10 +1219,18 @@ function exporterExcel() {
 $("export").addEventListener("click", exporterExcel);
 new MutationObserver(() => { $("export").disabled = $("final").rows.length === 0; }).observe($("final"), { childList: true });
 
+// Contrôle complet d'un document : règles de controle.js, puis recherche d'un doublon parmi les autres documents
+function controlerAvecDoublons(nom, fiche, jour) {
+  const r = controlerFiche(fiche, jour);
+  const autres = [...documents].filter(([n]) => n !== nom).map(([n, d]) => ({ nom: n, fiche: d.fiche }));
+  const doublon = trouverDoublon(fiche, autres);
+  return doublon ? { statut: "à vérifier", motifs: [...r.motifs, doublon] } : r;
+}
 const SIGNATURE = "Hôtel Les Mélèzes SA, Champéry";
 function motifPourFournisseur(m) {
   const ecart = m.match(/^Les montants ne concordent pas : code QR (\d+(?:\.\d+)?), facture (\d+(?:\.\d+)?), écart (\d+(?:\.\d+)?)/);
   if (ecart) return `le montant du code QR de paiement (${montantSuisse(Number(ecart[1]))}) diffère du total de la facture (${montantSuisse(Number(ecart[2]))}), soit un écart de ${montantSuisse(Number(ecart[3]))}`;
+  if (/^doublon probable/.test(m)) return "cette facture semble nous être parvenue en double";
   if (/ne contient pas de montant/i.test(m)) return "le code QR de paiement ne contient pas de montant";
   if (m === "pas de QR-facture") return "la facture ne comporte pas de QR-facture";
   if (m === "HT + TVA différent du TTC") return "le montant HT additionné à la TVA ne correspond pas au montant TTC";
@@ -1228,6 +1371,8 @@ $("traiter").addEventListener("click", async () => {
   $("avance").hidden = false;
   $("avance").value = 0;
   majEtapes(false);
+  etapePipeline("");
+  demarrerAttente();
   documents.clear();
   $("cartes").replaceChildren();
   $("final").replaceChildren();
@@ -1238,23 +1383,23 @@ $("traiter").addEventListener("click", async () => {
   for (const [nom, file] of files) {
     permuter($("avancement"), `Document ${++i} sur ${files.size} : ${nom}`);
     permuter($("traiter"), `Traitement ${i} / ${files.size}`);
-    $("avance").value = (i - 1) / files.size;
+    $("avance").value = (i - 1) / files.size; neigeMonter((i - 1) / files.size);
     const attente = squelette(nom);
     $("attente").replaceChildren(attente);
-    const etat = (t) => permuter(attente.querySelector(".ia-etat"), t);
+    const etat = (t, e) => { permuter(attente.querySelector(".ia-etat"), t); if (e) etapePipeline(e, fiche.type ?? "facture"); };
     const fiche = { type: null, raison: "", qr: null, total_texte: null, donnees: null };
     let resultat;
     if (arret) { // inutile de répéter la même erreur pour chaque document
       $("attente").replaceChildren();
       afficher(nom, fiche, { statut: "à vérifier", motifs: ["non traité : " + arret] }, file);
-      $("avance").value = i / files.size;
+      $("avance").value = i / files.size; neigeMonter(i / files.size);
       continue;
     }
     try {
       await traiter(file, cle, fiche, etat);
-      etat("Contrôle des montants");
+      etat("Contrôle des montants", "controle");
       // 4. Contrôler
-      resultat = cle ? controlerFiche(fiche, aujourdhui)
+      resultat = cle ? controlerAvecDoublons(nom, fiche, aujourdhui)
         : { statut: "à vérifier", motifs: ["sans clé : ni tri ni extraction, seul le QR-facture est lu",
             ...(fiche.qr.trouve && controlerMontants(fiche.qr, fiche.total_texte).statut === "à vérifier" ? [controlerMontants(fiche.qr, fiche.total_texte).motif] : [])] };
     } catch (err) {
@@ -1264,8 +1409,10 @@ $("traiter").addEventListener("click", async () => {
     }
     $("attente").replaceChildren();
     afficher(nom, fiche, resultat, file);
-    $("avance").value = i / files.size;
+    $("avance").value = i / files.size; neigeMonter(i / files.size);
   }
+  etapePipeline("fin");
+  arreterAttente();
   permuter($("avancement"), `${files.size} document(s)`);
   permuter($("traiter"), "Traiter les documents");
   document.body.classList.remove("occupe");
