@@ -524,6 +524,19 @@
       <path d="M4 -3.2 L-8 2" stroke="#1f2430" stroke-width=".8" fill="none" stroke-linecap="round"/>
       <circle cx="6.2" cy="-4.6" r="1.9" fill="#ffd23f" stroke="#1f2430" stroke-width=".5"/>
     </g></g>
+    <!-- Arrivée : les skis restent plantés dans la neige devant l'hôtel, le skieur entre à pied -->
+    <g id="skis-plantes" opacity="0" transform="translate(721 268)">
+      <g fill="none" stroke-linecap="round">
+        <g stroke="#ffffff" stroke-width="3.2" opacity=".9"><line x1="-1.5" y1="0" x2="-3.5" y2="-19"/><line x1="1.5" y1="0" x2="3.5" y2="-19"/></g>
+        <line x1="-1.5" y1="0" x2="-3.5" y2="-19" stroke="#1f2430" stroke-width="1.5"/><line x1="1.5" y1="0" x2="3.5" y2="-19" stroke="#ff5a1f" stroke-width="1.5"/>
+      </g>
+    </g>
+    <g id="marcheur" opacity="0"><g transform="scale(1.15)">
+      <g fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity=".9"><path d="M-1.6 0 L0 -6 L1.6 0"/><path d="M0 -6 L0 -13"/><circle cx="0" cy="-15" r="1.9"/></g>
+      <path d="M-1.6 0 L0 -6 L1.6 0" stroke="#1f2430" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M0 -6 L0 -13" stroke="#ff5a1f" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="0" cy="-15" r="1.9" fill="#ffd23f" stroke="#1f2430" stroke-width=".5"/>
+    </g></g>
   </svg>
 </header>
 <main>
@@ -906,7 +919,7 @@ dessinerNeige();
 // Skieur : descend la piste dessinée dans le paysage, une fois par minute d'attente
 // Pilotage : flèches gauche et droite (ou toucher le côté gauche ou droit de l'en-tête) déplacent le skieur sur la montagne.
 // La position est gardée : lâcher la touche le laisse où il est, il continue à descendre tout droit.
-const ski = { dx: 0, v: 0, gauche: false, droite: false, face: 1, enCours: false };
+const ski = { dx: 0, v: 0, gauche: false, droite: false, face: 1, enCours: false, arrivee: false };
 const X_MIN = 330, X_MAX = 820, VITESSE_SKI = 150; // largeur de la montagne et vitesse latérale, en unités du paysage
 const champTexte = (cible) => cible?.matches?.("input:not([type=file]):not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable]");
 addEventListener("keydown", (e) => {
@@ -928,9 +941,10 @@ addEventListener("pointerup", () => { ski.gauche = ski.droite = false; });
 
 // Skieur : descend de la piste depuis le sommet, une fois par traitement puis chaque minute d'attente
 function descendreSkieur() {
-  if (!MOUVEMENT || ski.enCours) return; // mouvement réduit : pas d'animation ; un seul skieur à la fois
+  if (!MOUVEMENT || ski.enCours || ski.arrivee) return; // mouvement réduit : pas d'animation ; un seul skieur à la fois
   const piste = $("piste-ski"), skieur = $("skieur"), total = piste.getTotalLength(), duree = 12000, debut = performance.now();
   ski.enCours = true; ski.dx = 0; ski.v = 0; ski.gauche = ski.droite = false;
+  $("skis-plantes").setAttribute("opacity", "0"); $("marcheur").setAttribute("opacity", "0"); // la descente précédente est rangée
   let avant = debut;
   const pas = (t) => {
     const dt = Math.min((t - avant) / 1000, 0.1); avant = t;
@@ -946,7 +960,37 @@ function descendreSkieur() {
     skieur.setAttribute("transform", `translate(${a.x + ski.dx} ${a.y}) rotate(${pente * ski.face}) scale(${ski.face} 1)`);
     skieur.setAttribute("opacity", String(Math.min(1, k * 12, (1 - k) * 8)));
     if (k < 1) requestAnimationFrame(pas);
-    else { skieur.setAttribute("opacity", "0"); ski.enCours = false; ski.dx = 0; ski.v = 0; }
+    else { ski.enCours = false; ski.v = 0; arriverALHotel(a.x + ski.dx, a.y); }
+  };
+  requestAnimationFrame(pas);
+}
+
+// Arrivée : le skieur glisse jusqu'à l'hôtel, plante ses skis devant la porte et entre à pied
+function arriverALHotel(x0, y0) {
+  const skieur = $("skieur"), marcheur = $("marcheur"), skis = $("skis-plantes");
+  const ARRET = 728, PORTE = 742, SOL = 267; // abscisse d'arrêt, de la porte, hauteur de la neige devant l'hôtel
+  const face = ARRET >= x0 ? 1 : -1;
+  ski.arrivee = true;
+  const debut = performance.now(), glisse = 1500, marche = 1100, entre = 350;
+  const pas = (t) => {
+    const dt = t - debut;
+    if (dt < glisse) { // glisse jusqu'au pied de l'hôtel, en ralentissant
+      const k = 1 - (1 - dt / glisse) ** 2;
+      skieur.setAttribute("transform", `translate(${x0 + (ARRET - x0) * k} ${y0 + (SOL - y0) * k}) rotate(${(26 * (1 - k)) * face}) scale(${face} 1)`);
+    } else if (dt < glisse + marche) { // il déchausse : les skis restent plantés, il marche vers la porte
+      skieur.setAttribute("opacity", "0");
+      skis.setAttribute("opacity", "1");
+      const k = (dt - glisse) / marche;
+      marcheur.setAttribute("opacity", "1");
+      marcheur.setAttribute("transform", `translate(${ARRET + 6 + (PORTE - ARRET - 6) * k} ${SOL - Math.abs(Math.sin(k * 9)) * 0.8})`);
+    } else if (dt < glisse + marche + entre) { // il passe la porte et disparaît
+      marcheur.setAttribute("opacity", String(1 - (dt - glisse - marche) / entre));
+    } else {
+      marcheur.setAttribute("opacity", "0");
+      ski.arrivee = false;
+      return;
+    }
+    requestAnimationFrame(pas);
   };
   requestAnimationFrame(pas);
 }
