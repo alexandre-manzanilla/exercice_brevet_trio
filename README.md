@@ -69,7 +69,7 @@ Sans navigateur et sans clé (Node.js 18 ou plus récent) :
 node --test tests-auto/*.test.js
 ```
 
-Ils vérifient la lecture du QR-facture (IBAN, références RF et QR), le total imprimé, le contrôle des factures et des offres, l'adaptation des dates, la comparaison du jeu de référence, la stabilité, et les appels à OpenAI simulés (seuil de confiance, refus du modèle, erreurs 401 et 429, nouvel essai après une panne, aucune clé dans le code).
+Ils vérifient la lecture du QR-facture (IBAN, références RF et QR), le total imprimé, le contrôle des factures et des offres, l'adaptation des dates, la comparaison du jeu de référence, la stabilité, et les appels à OpenAI simulés (seuil de confiance, refus du modèle, erreurs 401 et 429, nouvel essai après une panne, aucune clé dans le code), ainsi que le repérage des doublons (même facture ou même offre reçue deux fois).
 
 Les deux tests de l'énoncé (jeu de référence et stabilité) se lancent dans la page, section « Tests ».
 
@@ -82,6 +82,6 @@ Les deux tests de l'énoncé (jeu de référence et stabilité) se lancent dans 
 | Lecture du QR-facture | `qr.js` | codé, à tester |
 | Contrôle et statut | `controle.js`, `qr.js` | codé, à tester |
 | Tests de référence et de stabilité | `tests.js`, `reference.js` | codé |
-| Tests automatiques | `tests-auto/` | 24 tests, tous réussis |
+| Tests automatiques | `tests-auto/` | 29 tests, tous réussis |
 
 `reference.js` a été saisi avec l'aide de l'IA : **à vérifier à la main** sur les PDF. Il couvre les documents 01, 05 et 06.
